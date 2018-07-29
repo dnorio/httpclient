@@ -1,0 +1,47 @@
+{
+  "name": "dnorio-httpclient",
+  "version": "1.0.0",
+  "description": "A simple HTTP client for Node.js applications.",
+  "main": "index.js",
+  "scripts": {
+    "test": "NODE_ENV=TEST node_modules/mocha/bin/mocha --exit spec/*.spec.js || exit 0",
+    "coverage": "nyc --reporter=lcov --reporter=text npm test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dnorio/httpclient.git"
+  },
+  "author": "Daniel Norio",
+  "license": "MIT",
+  "publishConfig": {
+    "registry": "http://localhost:4873/"
+  },
+  "nyc": {
+    "exclude": [
+      "**/spec/**",
+      "**/tests/**"
+    ]
+  },
+  "standard": {
+    "globals": [
+      "afterEach",
+      "before",
+      "beforeEach",
+      "describe",
+      "it"
+    ]
+  },
+  "dependencies": {
+    "bluebird": "3.5.1",
+    "dnorio-logger": "1.0.0",
+    "request": "2.87.0",
+    "request-promise": "4.2.2"
+  },
+  "devDependencies": {
+    "chai": "4.1.2",
+    "mocha": "5.2.0",
+    "nyc": "11.8.0",
+    "rewire": "4.0.1",
+    "sinon": "5.0.10"
+  }
+}
