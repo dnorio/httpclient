@@ -66,7 +66,7 @@ const createClient = (options = defaultOptions, logger = defaultLogger) => {
             headers: result.headers
           }
         }
-        if (!disableBodyLog && !disableBodyLogInput) {
+        if (!disableBodyLog && !disableBodyLogInput && options.body) {
           message.inputs.body = options.body
         }
         if (!disableBodyLog && !disableBodyLogOutput) {

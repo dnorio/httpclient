@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.1 - 24/05/2019
+
+### Modified
+
+- Logs inputBody only if exists.
+
 ## 2.0.0 - 24/05/2019
 
 ### Modified
