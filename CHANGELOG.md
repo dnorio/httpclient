@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.2 - 24/05/2019
+
+### Modified
+
+- Logs inputBody and outputBody always when httpStatus is error.
+
 ## 2.0.1 - 24/05/2019
 
 ### Modified

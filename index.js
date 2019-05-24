@@ -66,14 +66,16 @@ const createClient = (options = defaultOptions, logger = defaultLogger) => {
             headers: result.headers
           }
         }
-        if (!disableBodyLog && !disableBodyLogInput && options.body) {
+        const isInvalidResponse = !(REGEX_SUCESS_STATUS_CODES.test(String(result.statusCode)))
+
+        if (options.body && (isInvalidResponse || (!disableBodyLog && !disableBodyLogInput))) {
           message.inputs.body = options.body
         }
-        if (!disableBodyLog && !disableBodyLogOutput) {
+        if (isInvalidResponse || (!disableBodyLog && !disableBodyLogOutput)) {
           message.outputs.body = result.body
         }
 
-        if (!(REGEX_SUCESS_STATUS_CODES.test(String(result.statusCode)))) {
+        if (isInvalidResponse) {
           logger.error('HTTP Request Status Error:')
           logger.error(message)
         } else {
