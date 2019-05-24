@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0 - 24/05/2019
+
+### Modified
+
+- Security updates: removes bluebird, updates logger, request, request-promise and testing libs. Adds jsdoc and defaults method to GET. Breaking: Renames callHttp to callHTTP.
+
 ## 1.1.0 - 01/10/2018
 
 ### Added

@@ -1,24 +1,42 @@
+'use strict'
+
+/**
+ * @typedef {Object} callHTTPResponse
+ * @property {Number} statusCode output statusCode
+ * @property {*} body output body
+ * @property {*} headers output headers
+ * @property {Object} request
+ * @property {Object} request.uri
+ * @property {Number} request.port
+ * @property {'GET'|'POST'|'PUT'|'PATCH'|'DELETE'} request.method input method
+ * @property {Object} request.headers input headers
+ */
+
 const request = require('request-promise')
 const http = require('http')
-const bluebird = require('bluebird')
 
+const { logger: defaultLogger } = require('dnorio-logger')(module)
 const REGEX_SUCESS_STATUS_CODES = /^2/
+const defaultOptions = { simple: false, resolveWithFullResponse: true }
 
-let _logger = require('dnorio-logger')(module).logger
-
-const defaultOptions = {
-  resolveWithFullResponse: true,
-  simple: false,
-  json: true
-}
-
-const clientConstructor = (options = defaultOptions, logger = _logger) => {
+const createClient = (options = defaultOptions, logger = defaultLogger) => {
   const client = request.defaults(options)
 
   return {
     client,
-    callHttp: ({
-      method,
+    /** Do a http call, logs results and returns the response promise
+     * @param {Object} param
+     * @param {'GET'|'POST'|'PUT'|'PATCH'|'DELETE'} [param.method] HTTP Method.
+     * @param {String} param.uri URL string with protocol (Starting with http:// or https://).
+     * @param {Object} [param.headers] Request headers.
+     * @param {Object} [param.body] Request body (json).
+     * @param {Boolean} [param.disableBodyLog] Disable all body log (default: false).
+     * @param {Boolean} [param.disableBodyLogInput] Disable body log of input (default: false).
+     * @param {Boolean} [param.disableBodyLogOutput] Disable body log of output (default: false).
+     * @returns {Promise<callHTTPResponse>} Object with response, whose request property represents parts of the input
+     */
+    callHTTP: async ({
+      method = 'GET',
       uri,
       headers,
       body,
@@ -26,49 +44,59 @@ const clientConstructor = (options = defaultOptions, logger = _logger) => {
       disableBodyLogInput,
       disableBodyLogOutput
     }) => {
-      return bluebird.coroutine(function * () {
-        let options = defaultOptions
-        options.method = method
-        options.body = body
-        options.headers = headers
+      const options = {
+        method,
+        uri,
+        headers,
+        body,
+        json: true
+      }
 
-        try {
-          let result = yield client(uri, options)
+      try {
+        const result = await client(options)
 
-          const message = {
-            inputs: {
-              method: options.method,
-              uri: options.uri,
-              headers: options.headers
-            },
-            outputs: {
-              statusCode: result.statusCode,
-              headers: result.headers
-            }
+        const message = {
+          inputs: {
+            method: options.method,
+            uri: options.uri,
+            headers: options.headers
+          },
+          outputs: {
+            statusCode: result.statusCode,
+            headers: result.headers
           }
-          if (!disableBodyLog && !disableBodyLogInput) {
-            message.inputs.body = options.body
-          }
-          if (!disableBodyLog && !disableBodyLogOutput) {
-            message.outputs.body = result.body
-          }
-
-          if (!(REGEX_SUCESS_STATUS_CODES.test(String(result.statusCode)))) {
-            logger.error('HTTP Request Status Error:')
-            logger.error(message)
-          } else {
-            logger.info('HTTP Request Status OK:')
-            logger.info(message)
-          }
-
-          return result
-        } catch (err) {
-          logger.info('HTTP Request Failed:')
-          logger.error(err)
-          throw err
         }
-      })()
+        if (!disableBodyLog && !disableBodyLogInput) {
+          message.inputs.body = options.body
+        }
+        if (!disableBodyLog && !disableBodyLogOutput) {
+          message.outputs.body = result.body
+        }
+
+        if (!(REGEX_SUCESS_STATUS_CODES.test(String(result.statusCode)))) {
+          logger.error('HTTP Request Status Error:')
+          logger.error(message)
+        } else {
+          logger.info('HTTP Request Status OK:')
+          logger.info(message)
+        }
+        return result
+      } catch (err) {
+        logger.info('HTTP Request Failed:')
+        logger.error(err)
+        throw err
+      }
     },
+
+    /**
+     * @description Do a HTTP GET, modify both req and res objects, and optionally receives a formatter function for the response.
+     * @param {Object} config - Config object for request
+     * @param {string} config.url url
+     * @param {Object} config.req req object
+     * @param {Object} config.res res object
+     * @param {Function} config.formatter formatter
+     * @returns {Promise} Promise with error or empty
+     */
     getHTTPWithFormatter: ({ url, req, res, formatter = (originalResponse) => originalResponse.pipe(res) }) => {
       return new Promise((resolve, reject) => {
         const newReq = http.request(url, (originalResponse) => {
@@ -105,4 +133,4 @@ const clientConstructor = (options = defaultOptions, logger = _logger) => {
   }
 }
 
-module.exports = clientConstructor
+module.exports = createClient
