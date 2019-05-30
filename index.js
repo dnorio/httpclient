@@ -76,16 +76,18 @@ const createClient = (options = defaultOptions, logger = defaultLogger) => {
         }
 
         if (isInvalidResponse) {
-          logger.error('HTTP Request Status Error:')
-          logger.error(message)
+          logger.error({ event: 'HTTP Request Status Error:', ...message })
         } else {
-          logger.info('HTTP Request Status OK:')
-          logger.info(message)
+          logger.info({ event: 'HTTP Request Status OK:', ...message })
         }
         return result
       } catch (err) {
-        logger.info('HTTP Request Failed:')
-        logger.error(err)
+        logger.error({
+          event: 'HTTP Request Failed:',
+          message: err.message,
+          code: err.code,
+          stack: err.stack,
+        })
         throw err
       }
     },
@@ -114,18 +116,20 @@ const createClient = (options = defaultOptions, logger = defaultLogger) => {
           }
 
           if (!(REGEX_SUCESS_STATUS_CODES.test(String(originalResponse.statusCode)))) {
-            logger.error('HTTP Request Status Error:')
-            logger.error(message)
+            logger.error({ event: 'HTTP Request Status Error:', ...message })
           } else {
-            logger.info('HTTP Request Status OK:')
-            logger.info(message)
+            logger.info({ event: 'HTTP Request Status OK:', ...message })
           }
 
           formatter(originalResponse)
         })
           .on('error', (err) => {
-            logger.error('getHTTPWithFormatter ERROR:')
-            logger.error(err)
+            logger.error({
+              event: 'getHTTPWithFormatter ERROR:',
+              message: err.message,
+              code: err.code,
+              stack: err.stack,
+            })
             reject(err)
           })
           .on('end', resolve)

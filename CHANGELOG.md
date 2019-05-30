@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.3 - 30/05/2019
+
+### Modified
+
+- Reduces logs, keeping prefix reduction before objects.
+
 ## 2.0.2 - 24/05/2019
 
 ### Modified
