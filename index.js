@@ -20,6 +20,8 @@ const REGEX_SUCESS_STATUS_CODES = /^2/
 const defaultOptions = {
   simple: false,
   resolveWithFullResponse: true,
+  json: true,
+  adicionalOptions: {},
   logger: defaultLogger
 }
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.5 - 18/06/2019
+
+### Modified
+
+- Fix option defaults.
+
 ## 2.0.4 - 18/06/2019
 
 ### Modified
