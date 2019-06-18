@@ -17,10 +17,20 @@ const http = require('http')
 
 const { logger: defaultLogger } = require('dnorio-logger')(module)
 const REGEX_SUCESS_STATUS_CODES = /^2/
-const defaultOptions = { simple: false, resolveWithFullResponse: true }
+const defaultOptions = {
+  simple: false,
+  resolveWithFullResponse: true,
+  logger: defaultLogger
+}
 
-const createClient = (options = defaultOptions, logger = defaultLogger) => {
-  const client = request.defaults(options)
+const createClient = ({
+  simple = false,
+  resolveWithFullResponse = true,
+  json = true,
+  adicionalOptions = {},
+  logger = defaultLogger
+} = defaultOptions) => {
+  const client = request.defaults({ simple, resolveWithFullResponse, ...adicionalOptions })
 
   return {
     client,
@@ -49,7 +59,7 @@ const createClient = (options = defaultOptions, logger = defaultLogger) => {
         uri,
         headers,
         body,
-        json: true
+        json
       }
 
       try {

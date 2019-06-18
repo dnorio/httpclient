@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.4 - 18/06/2019
+
+### Modified
+
+- Adds option to toogle json usage.
+
 ## 2.0.3 - 30/05/2019
 
 ### Modified
