@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.6 - 26/06/2019
+
+### Modified
+
+- Logs input on severe errors.
+
 ## 2.0.5 - 18/06/2019
 
 ### Modified

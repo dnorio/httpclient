@@ -96,10 +96,14 @@ const createClient = ({
       } catch (err) {
         logger.error({
           event: 'HTTP Request Failed:',
-          message: err.message,
-          code: err.code,
-          stack: err.stack,
+          ...options,
+          error: {
+            message: err.message,
+            code: err.code,
+            stack: err.stack
+          }
         })
+        err.reason = 'SOCKET_HANG_UP'
         throw err
       }
     },
