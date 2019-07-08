@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.1 - 08/07/2019
+
+### Modified
+
+- Updates logger.
+
 ## 2.0.6 - 26/06/2019
 
 ### Modified
