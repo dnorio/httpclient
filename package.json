@@ -1,6 +1,6 @@
 {
   "name": "dnorio-httpclient",
-  "version": "2.1.1",
+  "version": "2.3.0",
   "description": "A simple HTTP client for Node.js applications.",
   "main": "index.js",
   "scripts": {
@@ -32,7 +32,7 @@
     ]
   },
   "dependencies": {
-    "dnorio-logger": "2.1.2",
+    "dnorio-logger": "2.2.6",
     "request": "2.88.0",
     "request-promise": "4.2.4"
   },
@@ -42,6 +42,6 @@
     "nyc": "14.1.1",
     "rewire": "4.0.1",
     "sinon": "5.0.10",
-    "proxyquire": "2.1.0"
+    "proxyquire": "2.1.1"
   }
 }

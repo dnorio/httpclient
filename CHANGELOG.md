@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.0 - 15/07/2019
+
+### Modified
+
+- Updates logger.
+
 ## 2.1.1 - 08/07/2019
 
 ### Modified

@@ -88,21 +88,23 @@ const createClient = ({
         }
 
         if (isInvalidResponse) {
-          logger.error({ event: 'HTTP Request Status Error:', ...message })
+          logger.errorEvent('HTTP Request Status Error', message)
         } else {
-          logger.info({ event: 'HTTP Request Status OK:', ...message })
+          logger.infoEvent('HTTP Request Status OK', message)
         }
         return result
       } catch (err) {
-        logger.error({
-          event: 'HTTP Request Failed:',
-          ...options,
-          error: {
-            message: err.message,
-            code: err.code,
-            stack: err.stack
+        logger.errorEvent(
+          'HTTP Request Failed',
+          {
+            ...options,
+            error: {
+              message: err.message,
+              code: err.code,
+              stack: err.stack
+            }
           }
-        })
+        )
         err.reason = 'SOCKET_HANG_UP'
         throw err
       }
@@ -132,20 +134,22 @@ const createClient = ({
           }
 
           if (!(REGEX_SUCESS_STATUS_CODES.test(String(originalResponse.statusCode)))) {
-            logger.error({ event: 'HTTP Request Status Error:', ...message })
+            logger.errorEvent('HTTP Request Status Error', message)
           } else {
-            logger.info({ event: 'HTTP Request Status OK:', ...message })
+            logger.infoEvent('HTTP Request Status OK', message)
           }
 
           formatter(originalResponse)
         })
           .on('error', (err) => {
-            logger.error({
-              event: 'getHTTPWithFormatter ERROR:',
-              message: err.message,
-              code: err.code,
-              stack: err.stack,
-            })
+            logger.errorEvent(
+              'getHTTPWithFormatter ERROR',
+              {
+                message: err.message,
+                code: err.code,
+                stack: err.stack,
+              }
+            )
             reject(err)
           })
           .on('end', resolve)
