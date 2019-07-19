@@ -94,18 +94,32 @@ const createClient = ({
         }
         return result
       } catch (err) {
+        let cause
+        if (err.cause) {
+          cause = {
+            name: err.cause.name,
+            message: err.cause.message,
+            errno: err.cause.errno,
+            code: err.cause.code,
+            syscall: err.cause.syscall,
+            address: err.cause.address,
+            port: err.cause.port
+          }
+        }
         logger.errorEvent(
           'HTTP Request Failed',
           {
             ...options,
             error: {
+              name: err.name,
               message: err.message,
-              code: err.code,
+              options: err.options,
+              response: err.response,
+              cause,
               stack: err.stack
             }
           }
         )
-        err.reason = 'SOCKET_HANG_UP'
         throw err
       }
     },

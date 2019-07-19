@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.1 - 19/07/2019
+
+### Modified
+
+- Updates connection error logs.
+
 ## 2.3.0 - 15/07/2019
 
 ### Modified
