@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.2 - 31/07/2019
+
+### Modified
+
+- Adds mock file.
+
 ## 2.3.1 - 19/07/2019
 
 ### Modified
