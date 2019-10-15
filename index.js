@@ -14,8 +14,7 @@
 
 const request = require('request-promise')
 const http = require('http')
-
-const { logger: defaultLogger } = require('dnorio-logger')(module)
+const { logger: defaultLogger, getSessionData } = require('dnorio-logger')(module)
 const REGEX_SUCESS_STATUS_CODES = /^2/
 const defaultOptions = {
   simple: false,
@@ -50,7 +49,7 @@ const createClient = ({
     callHTTP: async ({
       method = 'GET',
       uri,
-      headers,
+      headers = {},
       body,
       disableBodyLog,
       disableBodyLogInput,
@@ -59,7 +58,7 @@ const createClient = ({
       const options = {
         method,
         uri,
-        headers,
+        headers: { ...headers, 'X-Req-Id': getSessionData().id },
         body,
         json
       }

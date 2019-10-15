@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.4.0 - 15/10/2019
+
+### Modified
+
+- Propagates req-id via header.
+
 ## 2.3.2 - 31/07/2019
 
 ### Modified

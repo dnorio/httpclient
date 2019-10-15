@@ -61,8 +61,9 @@ class ExtendableError extends Error {
 class RequestError extends ExtendableError {}
 
 const getNativeHttpObject = (httpNativeResponse = {
-  statusCode: 200, body: 'Tudo ok nativo', error: false }) => {
-  let response = getResMock()
+  statusCode: 200, body: 'Tudo ok nativo', error: false
+}) => {
+  const response = getResMock()
   response.statusCode = httpNativeResponse.statusCode
   response.body = httpNativeResponse.body
   return {
@@ -94,7 +95,8 @@ const getNativeHttpObject = (httpNativeResponse = {
 }
 
 const getRequestPromiseObject = (requestPromiseResponse = {
-  statusCode: 200, body: 'Tudo ok requestPromise', error: false }) => {
+  statusCode: 200, body: 'Tudo ok requestPromise', error: false
+}) => {
   const responses = requestPromiseResponse instanceof Array
     ? requestPromiseResponse : [requestPromiseResponse]
   return {
@@ -107,7 +109,7 @@ const getRequestPromiseObject = (requestPromiseResponse = {
         }
 
         const requestPromiseResponse = responses.shift()
-        let response = {
+        const response = {
           body: requestPromiseResponse.body,
         }
 
@@ -138,7 +140,7 @@ const getHttpClientModule = (requestPromiseResponse = {
 }) => {
   return proxyquire('dnorio-httpclient', {
     'request-promise': getRequestPromiseObject(requestPromiseResponse),
-    'http': getNativeHttpObject(httpNativeResponse)
+    http: getNativeHttpObject(httpNativeResponse)
   })
 }
 
