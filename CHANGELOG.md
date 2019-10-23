@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.5.0 - 23/10/2019
+
+### Modified
+
+- Fixes support for options qs and formData.
+- Adds options to not log some headers.
+
 ## 2.4.0 - 15/10/2019
 
 ### Modified

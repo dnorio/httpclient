@@ -24,6 +24,18 @@ const defaultOptions = {
   logger: defaultLogger
 }
 
+/**
+ * Remove chaves diretas de um objeto bem definido
+ * @param {*} obj
+ * @returns {*[]} keys
+ */
+const removeKeys = (obj, keys) => Object.entries(obj)
+  .filter(kv => !keys.includes(kv[0]))
+  .reduce((acc, kv) => {
+    acc[kv[0]] = kv[1]
+    return acc
+  }, {})
+
 const createClient = ({
   simple = false,
   resolveWithFullResponse = true,
@@ -44,6 +56,10 @@ const createClient = ({
      * @param {Boolean} [param.disableBodyLog] Disable all body log (default: false).
      * @param {Boolean} [param.disableBodyLogInput] Disable body log of input (default: false).
      * @param {Boolean} [param.disableBodyLogOutput] Disable body log of output (default: false).
+     * @param {String[]} [param.inputHeadersToHide] Disable log of specified headers (input).
+     * @param {String[]} [param.outputHeadersToHide] Disable log of specified headers (output).
+     * @param {Object} [param.qs] qs option for request library.
+     * @param {Object|Buffer} [param.formData] formData option for request library.
      * @returns {Promise<callHTTPResponse>} Object with response, whose request property represents parts of the input
      */
     callHTTP: async ({
@@ -53,14 +69,20 @@ const createClient = ({
       body,
       disableBodyLog,
       disableBodyLogInput,
-      disableBodyLogOutput
+      disableBodyLogOutput,
+      inputHeadersToHide = [],
+      outputHeadersToHide = [],
+      qs,
+      formData
     }) => {
       const options = {
         method,
         uri,
         headers: { ...headers, 'X-Req-Id': getSessionData().id },
         body,
-        json
+        json,
+        qs,
+        formData
       }
 
       try {
@@ -70,17 +92,19 @@ const createClient = ({
           inputs: {
             method: options.method,
             uri: options.uri,
-            headers: options.headers
+            qs: options.qs,
+            headers: (inputHeadersToHide.length && removeKeys(options.headers, inputHeadersToHide)) || options.headers
           },
           outputs: {
             statusCode: result.statusCode,
-            headers: result.headers
+            headers: (outputHeadersToHide.length && removeKeys(result.headers, outputHeadersToHide)) || result.headers
           }
         }
         const isInvalidResponse = !(REGEX_SUCESS_STATUS_CODES.test(String(result.statusCode)))
 
-        if (options.body && (isInvalidResponse || (!disableBodyLog && !disableBodyLogInput))) {
-          message.inputs.body = options.body
+        if (isInvalidResponse || (!disableBodyLog && !disableBodyLogInput)) {
+          if (options.body) message.inputs.body = options.body
+          if (options.formData) message.inputs.formData = options.formData
         }
         if (isInvalidResponse || (!disableBodyLog && !disableBodyLogOutput)) {
           message.outputs.body = result.body
