@@ -1,7 +1,7 @@
 'use strict'
 
 const { expect } = require('chai')
-const { getResMock, getHttpClientModule } = require('./mocks.spec')
+const { getResMock, getHttpClientModule } = require('../mock.js')
 
 describe('/services/httpClient', () => {
   describe('#callHTTP', () => {
@@ -19,12 +19,11 @@ describe('/services/httpClient', () => {
     it('Should set client options and logger properly', (done) => {
       const httpClient = getHttpClientModule()
       const client = httpClient({
-        simple: true,
-        resolveWithFullResponse: false
+        json: true
       }, require('dnorio-logger')(module).logger)
       client.callHTTP({ method: 'GET', uri: 'http://www.google.com' })
         .then((resp) => {
-          expect(resp.statusCode).to.be.equal(undefined)
+          expect(resp.statusCode).to.be.equal(200)
           done()
         })
         .catch((err) => done(err))

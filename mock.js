@@ -94,52 +94,51 @@ const getNativeHttpObject = (httpNativeResponse = {
   }
 }
 
-const getRequestPromiseObject = (requestPromiseResponse = {
-  statusCode: 200, body: 'Tudo ok requestPromise', error: false
+const getRequestObject = (requestResponse = {
+  statusCode: 200, body: 'Tudo ok request', error: false
 }) => {
-  const responses = requestPromiseResponse instanceof Array
-    ? requestPromiseResponse : [requestPromiseResponse]
+  const responses = requestResponse instanceof Array
+    ? requestResponse : [requestResponse]
   return {
     responses,
     defaults: function (clientOptions) {
-      const resolveWithFullResponse = clientOptions.resolveWithFullResponse
-      return async (requestOptions) => {
+      return (requestOptions, callback) => {
         if (requestOptions.uri === 'invalidURL') {
-          throw new RequestError('Request Error Mock')
+          const err = new RequestError('Request Error Mock')
+          return callback(err, null, null)
         }
 
-        const requestPromiseResponse = responses.shift()
+        const requestResponse = responses.shift()
         const response = {
-          body: requestPromiseResponse.body,
+          body: requestResponse.body,
+          statusCode: requestResponse.statusCode
         }
 
-        if (resolveWithFullResponse) {
-          if (requestOptions.uri === 'http://httpstat.us/404') {
-            response.statusCode = 404
-            response.body = '404 Not Found'
-          } else {
-            response.statusCode = requestPromiseResponse.statusCode
-          }
+        if (requestOptions.uri === 'http://httpstat.us/404') {
+          response.statusCode = 404
+          response.body = '404 Not Found'
         }
 
-        if (!requestPromiseResponse.error) return Promise.resolve(response)
-        else return Promise.reject(requestPromiseResponse.error)
+        if (requestResponse.error) {
+          return callback(requestResponse.error, null, null)
+        }
+        return callback(null, response, response.body)
       }
     }
   }
 }
 
-const getHttpClientModule = (requestPromiseResponse = {
-  statusCode: 200,
-  body: 'Tudo ok requestPromise',
-  error: false
-}, httpNativeResponse = {
+const getHttpClientModule = (httpNativeResponse = {
   statusCode: 200,
   body: 'Tudo ok nativo',
   error: false
+}, requestResponse = {
+  statusCode: 200,
+  body: 'Tudo ok',
+  error: false
 }) => {
-  return proxyquire('dnorio-httpclient', {
-    'request-promise': getRequestPromiseObject(requestPromiseResponse),
+  return proxyquire('./index', {
+    request: getRequestObject(requestResponse),
     http: getNativeHttpObject(httpNativeResponse)
   })
 }

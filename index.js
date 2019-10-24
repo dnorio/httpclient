@@ -12,13 +12,11 @@
  * @property {Object} request.headers input headers
  */
 
-const request = require('request-promise')
+const request = require('request')
 const http = require('http')
 const { logger: defaultLogger, getSessionData } = require('dnorio-logger')(module)
 const REGEX_SUCESS_STATUS_CODES = /^2/
 const defaultOptions = {
-  simple: false,
-  resolveWithFullResponse: true,
   json: true,
   adicionalOptions: {},
   logger: defaultLogger
@@ -37,13 +35,11 @@ const removeKeys = (obj, keys) => Object.entries(obj)
   }, {})
 
 const createClient = ({
-  simple = false,
-  resolveWithFullResponse = true,
   json = true,
   adicionalOptions = {},
   logger = defaultLogger
 } = defaultOptions) => {
-  const client = request.defaults({ simple, resolveWithFullResponse, ...adicionalOptions })
+  const client = request.defaults(adicionalOptions)
 
   return {
     client,
@@ -60,6 +56,7 @@ const createClient = ({
      * @param {String[]} [param.outputHeadersToHide] Disable log of specified headers (output).
      * @param {Object} [param.qs] qs option for request library.
      * @param {Object|Buffer} [param.formData] formData option for request library.
+     * @param {Number} [param.timeout] timeout in ms for request (default value is 3min).
      * @returns {Promise<callHTTPResponse>} Object with response, whose request property represents parts of the input
      */
     callHTTP: async ({
@@ -73,78 +70,71 @@ const createClient = ({
       inputHeadersToHide = [],
       outputHeadersToHide = [],
       qs,
-      formData
+      formData,
+      timeout = 180000
     }) => {
       const options = {
         method,
         uri,
+        timeout,
         headers: { ...headers, 'X-Req-Id': getSessionData().id },
         body,
         json,
         qs,
         formData
       }
+      return new Promise((resolve, reject) => {
+        client(options, (err, response, body) => {
+          if (err) {
+            logger.errorEvent(
+              'HTTP Request Failed',
+              {
+                ...options,
+                error: {
+                  name: err.name,
+                  message: err.message,
+                  stack: err.stack,
+                  code: err.code,
+                  connect: err.connect,
+                  err
+                }
+              }
+            )
+            reject(err)
+          } else {
+            const result = response
 
-      try {
-        const result = await client(options)
-
-        const message = {
-          inputs: {
-            method: options.method,
-            uri: options.uri,
-            qs: options.qs,
-            headers: (inputHeadersToHide.length && removeKeys(options.headers, inputHeadersToHide)) || options.headers
-          },
-          outputs: {
-            statusCode: result.statusCode,
-            headers: (outputHeadersToHide.length && removeKeys(result.headers, outputHeadersToHide)) || result.headers
-          }
-        }
-        const isInvalidResponse = !(REGEX_SUCESS_STATUS_CODES.test(String(result.statusCode)))
-
-        if (isInvalidResponse || (!disableBodyLog && !disableBodyLogInput)) {
-          if (options.body) message.inputs.body = options.body
-          if (options.formData) message.inputs.formData = options.formData
-        }
-        if (isInvalidResponse || (!disableBodyLog && !disableBodyLogOutput)) {
-          message.outputs.body = result.body
-        }
-
-        if (isInvalidResponse) {
-          logger.errorEvent('HTTP Request Status Error', message)
-        } else {
-          logger.infoEvent('HTTP Request Status OK', message)
-        }
-        return result
-      } catch (err) {
-        let cause
-        if (err.cause) {
-          cause = {
-            name: err.cause.name,
-            message: err.cause.message,
-            errno: err.cause.errno,
-            code: err.cause.code,
-            syscall: err.cause.syscall,
-            address: err.cause.address,
-            port: err.cause.port
-          }
-        }
-        logger.errorEvent(
-          'HTTP Request Failed',
-          {
-            ...options,
-            error: {
-              name: err.name,
-              message: err.message,
-              options: err.options,
-              response: err.response,
-              cause,
-              stack: err.stack
+            const message = {
+              inputs: {
+                method: options.method,
+                uri: options.uri,
+                qs: options.qs,
+                headers: (inputHeadersToHide.length && removeKeys(options.headers, inputHeadersToHide)) || options.headers
+              },
+              outputs: {
+                statusCode: result.statusCode,
+                headers: (outputHeadersToHide.length && removeKeys(result.headers, outputHeadersToHide)) || result.headers
+              }
             }
+            const isInvalidResponse = !(REGEX_SUCESS_STATUS_CODES.test(String(result.statusCode)))
+
+            if (isInvalidResponse || (!disableBodyLog && !disableBodyLogInput)) {
+              if (options.body) message.inputs.body = options.body
+              if (options.formData) message.inputs.formData = options.formData
+            }
+            if (isInvalidResponse || (!disableBodyLog && !disableBodyLogOutput)) {
+              message.outputs.body = result.body
+            }
+
+            if (isInvalidResponse) {
+              logger.errorEvent('HTTP Request Status Error', message)
+            } else {
+              logger.infoEvent('HTTP Request Status OK', message)
+            }
+            resolve(result)
           }
-        )
-        throw err
-      }
+        })
+      })
     },
 
     /**

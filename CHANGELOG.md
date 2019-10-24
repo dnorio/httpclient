@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.6.0 - 24/10/2019
+
+### Modified
+
+- Removes dependency of request-promise, using only request directly.
+
 ## 2.5.0 - 23/10/2019
 
 ### Modified
