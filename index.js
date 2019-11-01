@@ -73,6 +73,7 @@ const createClient = ({
       formData,
       timeout = 180000
     }) => {
+      const startTime = Date.now()
       const options = {
         method,
         uri,
@@ -97,7 +98,8 @@ const createClient = ({
                   code: err.code,
                   connect: err.connect,
                   err
-                }
+                },
+                responseTime: Date.now() - startTime
               }
             )
             reject(err)
@@ -114,7 +116,8 @@ const createClient = ({
               outputs: {
                 statusCode: result.statusCode,
                 headers: (outputHeadersToHide.length && removeKeys(result.headers, outputHeadersToHide)) || result.headers
-              }
+              },
+              responseTime: Date.now() - startTime
             }
             const isInvalidResponse = !(REGEX_SUCESS_STATUS_CODES.test(String(result.statusCode)))
 

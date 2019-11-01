@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.7.0 - 01/11/2019
+
+### Modified
+
+- Adds responseTime to logs.
+
 ## 2.6.0 - 24/10/2019
 
 ### Modified
