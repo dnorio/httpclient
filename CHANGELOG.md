@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.7.1 - 22/11/2019
+
+### Modified
+
+- Allows propagation of req-id provided by the user.
+
 ## 2.7.0 - 01/11/2019
 
 ### Modified

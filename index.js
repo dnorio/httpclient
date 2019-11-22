@@ -78,7 +78,7 @@ const createClient = ({
         method,
         uri,
         timeout,
-        headers: { ...headers, 'X-Req-Id': getSessionData().id },
+        headers: { ...headers, 'X-Req-Id': headers['X-Req-Id'] || getSessionData().id },
         body,
         json,
         qs,
