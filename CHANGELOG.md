@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.7.2 - 03/01/2020
+
+### Modified
+
+- Adds option for form (Content-type: application/x-www-form-urlencoded) and rejectNotOkStatus.
+
 ## 2.7.1 - 22/11/2019
 
 ### Modified

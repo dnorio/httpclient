@@ -22,6 +22,34 @@ const defaultOptions = {
   logger: defaultLogger
 }
 
+const incrementInputLog = ({
+  isInvalidResponse,
+  disableBodyLog,
+  disableBodyLogInput,
+  options,
+  message
+}) => {
+  if (isInvalidResponse || (!disableBodyLog && !disableBodyLogInput)) {
+    if (options.body) message.inputs.body = options.body
+    if (options.formData) message.inputs.formData = options.formData
+    if (options.form) message.inputs.form = options.form
+  }
+}
+
+const incrementOutputLog = ({
+  isInvalidResponse,
+  disableBodyLog,
+  disableBodyLogOutput,
+  message,
+  result
+}) => {
+  if (isInvalidResponse || (!disableBodyLog && !disableBodyLogOutput)) {
+    message.outputs.body = result.body
+  }
+}
+
+const INVALID_STATUS_ERROR_MESSAGE = 'HTTP Request Status Error'
+
 /**
  * Remove chaves diretas de um objeto bem definido
  * @param {*} obj
@@ -55,8 +83,10 @@ const createClient = ({
      * @param {String[]} [param.inputHeadersToHide] Disable log of specified headers (input).
      * @param {String[]} [param.outputHeadersToHide] Disable log of specified headers (output).
      * @param {Object} [param.qs] qs option for request library.
-     * @param {Object|Buffer} [param.formData] formData option for request library.
+     * @param {Object|Buffer} [param.formData] formData option for request library (multipart/form-data).
+     * @param {Object} [param.form] form option for request library (Content-type: application/x-www-form-urlencoded).
      * @param {Number} [param.timeout] timeout in ms for request (default value is 3min).
+     * @param {Boolean} [param.rejectNotOkStatus] Flag for throwing errors when invalid status codes (not 2xy).
      * @returns {Promise<callHTTPResponse>} Object with response, whose request property represents parts of the input
      */
     callHTTP: async ({
@@ -70,8 +100,10 @@ const createClient = ({
       inputHeadersToHide = [],
       outputHeadersToHide = [],
       qs,
+      form,
       formData,
-      timeout = 180000
+      timeout = 180000,
+      rejectNotOkStatus = false
     }) => {
       const startTime = Date.now()
       const options = {
@@ -82,6 +114,7 @@ const createClient = ({
         body,
         json,
         qs,
+        form,
         formData
       }
       return new Promise((resolve, reject) => {
@@ -121,16 +154,24 @@ const createClient = ({
             }
             const isInvalidResponse = !(REGEX_SUCESS_STATUS_CODES.test(String(result.statusCode)))
 
-            if (isInvalidResponse || (!disableBodyLog && !disableBodyLogInput)) {
-              if (options.body) message.inputs.body = options.body
-              if (options.formData) message.inputs.formData = options.formData
-            }
-            if (isInvalidResponse || (!disableBodyLog && !disableBodyLogOutput)) {
-              message.outputs.body = result.body
-            }
+            incrementInputLog({
+              isInvalidResponse,
+              disableBodyLog,
+              disableBodyLogInput,
+              options,
+              message
+            })
+            incrementOutputLog({
+              isInvalidResponse,
+              disableBodyLog,
+              disableBodyLogOutput,
+              message,
+              result
+            })
 
             if (isInvalidResponse) {
-              logger.errorEvent('HTTP Request Status Error', message)
+              logger.errorEvent(INVALID_STATUS_ERROR_MESSAGE, message)
+              if (rejectNotOkStatus) reject(INVALID_STATUS_ERROR_MESSAGE)
             } else {
               logger.infoEvent('HTTP Request Status OK', message)
             }
@@ -164,7 +205,7 @@ const createClient = ({
           }
 
           if (!(REGEX_SUCESS_STATUS_CODES.test(String(originalResponse.statusCode)))) {
-            logger.errorEvent('HTTP Request Status Error', message)
+            logger.errorEvent(INVALID_STATUS_ERROR_MESSAGE, message)
           } else {
             logger.infoEvent('HTTP Request Status OK', message)
           }
