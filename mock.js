@@ -12,6 +12,10 @@ const getResMock = () => {
       this.statusCode = statusCode
       return this
     },
+    sendStatus: function (statusCode) {
+      this.statusCode = statusCode
+      return this
+    },
     send: function (body) {
       this.body = body
       return this

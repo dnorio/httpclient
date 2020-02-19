@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.7.3 - 19/02/2020
+
+### Updated
+
+- Updates mock file.
+
 ## 2.7.2 - 03/01/2020
 
 ### Modified

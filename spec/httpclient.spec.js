@@ -56,10 +56,10 @@ describe('/services/httpClient', () => {
     it('Should do GET Request without errors', (done) => {
       const httpClient = getHttpClientModule()
       const client = httpClient(undefined, require('dnorio-logger')(module).logger)
-      let req = {}
-      let res = getResMock()
-      let formatter = () => {}
-      let url = 'qualquer'
+      const req = {}
+      const res = getResMock()
+      const formatter = () => {}
+      const url = 'qualquer'
       client.getHTTPWithFormatter({ url, req, res, formatter })
         .then((resp) => {
           expect(resp.statusCode).to.be.equal(200)
@@ -71,9 +71,9 @@ describe('/services/httpClient', () => {
     it('Should do GET Request and log properly when status is not 2xx', (done) => {
       const httpClient = getHttpClientModule({ statusCode: 404, body: 'Not found mock' })
       const client = httpClient(undefined, require('dnorio-logger')(module).logger)
-      let req = {}
-      let res = getResMock()
-      let url = 'qualquer'
+      const req = {}
+      const res = getResMock()
+      const url = 'qualquer'
       client.getHTTPWithFormatter({ url, req, res })
         .then((resp) => {
           expect(resp.statusCode).to.be.equal(404)
@@ -85,9 +85,9 @@ describe('/services/httpClient', () => {
     it('Should get error from http.request', (done) => {
       const httpClient = getHttpClientModule({ statusCode: 404, body: 'Not found mock', error: new Error('Something went wrong with http.request') })
       const client = httpClient(undefined, require('dnorio-logger')(module).logger)
-      let req = {}
-      let res = getResMock()
-      let url = 'qualquer'
+      const req = {}
+      const res = getResMock()
+      const url = 'qualquer'
       client.getHTTPWithFormatter({ url, req, res })
         .then((resp) => {
           expect(resp.statusCode).to.be.equal(404)
