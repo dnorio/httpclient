@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.7.4 - 03/03/2020
+
+### Updated
+
+- Marks dnorio-logger as peerDependency (should be installed in the main project instead).
+
 ## 2.7.3 - 19/02/2020
 
 ### Updated
