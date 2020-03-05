@@ -171,11 +171,13 @@ const createClient = ({
 
             if (isInvalidResponse) {
               logger.errorEvent(INVALID_STATUS_ERROR_MESSAGE, message)
-              if (rejectNotOkStatus) reject(INVALID_STATUS_ERROR_MESSAGE)
+              if (rejectNotOkStatus) {
+                return reject(INVALID_STATUS_ERROR_MESSAGE)
+              }
             } else {
               logger.infoEvent('HTTP Request Status OK', message)
             }
-            resolve(result)
+            return resolve(result)
           }
         })
       })

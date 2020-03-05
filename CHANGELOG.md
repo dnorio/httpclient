@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.7.5 - 05/03/2020
+
+### Fix
+
+- Adds return.
+
 ## 2.7.4 - 03/03/2020
 
 ### Updated
