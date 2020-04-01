@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.7.6 - 01/04/2020
+
+### Update
+
+- Adds rejectNotOkStatusMapper and rejectRequestFailedMapper.
+
 ## 2.7.5 - 05/03/2020
 
 ### Fix

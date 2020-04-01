@@ -103,7 +103,9 @@ const createClient = ({
       form,
       formData,
       timeout = 180000,
-      rejectNotOkStatus = false
+      rejectNotOkStatus = false,
+      rejectNotOkStatusMapper,
+      rejectRequestFailedMapper
     }) => {
       const startTime = Date.now()
       const options = {
@@ -135,7 +137,10 @@ const createClient = ({
                 responseTime: Date.now() - startTime
               }
             )
-            reject(err)
+            return reject(rejectRequestFailedMapper
+              ? rejectRequestFailedMapper({ err, options })
+              : err
+            )
           } else {
             const result = response
 
@@ -172,7 +177,10 @@ const createClient = ({
             if (isInvalidResponse) {
               logger.errorEvent(INVALID_STATUS_ERROR_MESSAGE, message)
               if (rejectNotOkStatus) {
-                return reject(INVALID_STATUS_ERROR_MESSAGE)
+                return reject(rejectNotOkStatusMapper
+                  ? rejectNotOkStatusMapper({ options, body: result.body, statusCode: result.statusCode })
+                  : INVALID_STATUS_ERROR_MESSAGE
+                )
               }
             } else {
               logger.infoEvent('HTTP Request Status OK', message)
