@@ -179,7 +179,7 @@ const createClient = ({
               if (rejectNotOkStatus) {
                 return reject(rejectNotOkStatusMapper
                   ? rejectNotOkStatusMapper({ options, body: result.body, statusCode: result.statusCode })
-                  : INVALID_STATUS_ERROR_MESSAGE
+                  : Error(INVALID_STATUS_ERROR_MESSAGE)
                 )
               }
             } else {

@@ -49,6 +49,7 @@ describe('/services/httpClient', () => {
           done('The promise must be rejected')
         }).catch((err) => {
           expect(err.name).to.be.equal('RequestError')
+          expect(err.message).to.contains('Invalid URI')
           done()
         })
     })

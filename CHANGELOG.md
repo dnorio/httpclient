@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.7.7 - 02/08/2020
+
+### Update
+
+- Fixes rejection with string to class Error.
+
 ## 2.7.6 - 01/04/2020
 
 ### Update

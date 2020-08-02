@@ -108,7 +108,7 @@ const getRequestObject = (requestResponse = {
     defaults: function (clientOptions) {
       return (requestOptions, callback) => {
         if (requestOptions.uri === 'invalidURL') {
-          const err = new RequestError('Request Error Mock')
+          const err = new RequestError('Invalid URI')
           return callback(err, null, null)
         }
 

@@ -1,6 +1,6 @@
 {
   "name": "dnorio-httpclient",
-  "version": "2.7.6",
+  "version": "2.7.7",
   "description": "A simple HTTP client for Node.js applications.",
   "main": "index.js",
   "scripts": {
