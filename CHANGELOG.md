@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.8.0 - 05/01/2021
+
+### Updated
+
+- Allows hiding formParams from logs.
+
 ## 2.7.7 - 02/08/2020
 
 ### Update

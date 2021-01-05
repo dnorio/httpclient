@@ -22,17 +22,30 @@ const defaultOptions = {
   logger: defaultLogger
 }
 
+/**
+ * Remove chaves diretas de um objeto bem definido
+ * @param {*} obj
+ * @returns {*[]} keys
+ */
+const removeKeys = (obj, keys) => Object.entries(obj)
+  .filter(kv => !keys.includes(kv[0]))
+  .reduce((acc, kv) => {
+    acc[kv[0]] = kv[1]
+    return acc
+  }, {})
+
 const incrementInputLog = ({
   isInvalidResponse,
   disableBodyLog,
   disableBodyLogInput,
+  inputFormsToHide,
   options,
   message
 }) => {
   if (isInvalidResponse || (!disableBodyLog && !disableBodyLogInput)) {
     if (options.body) message.inputs.body = options.body
     if (options.formData) message.inputs.formData = options.formData
-    if (options.form) message.inputs.form = options.form
+    if (options.form) message.inputs.form = (inputFormsToHide.length && removeKeys(options.form, inputFormsToHide)) || options.form
   }
 }
 
@@ -49,18 +62,6 @@ const incrementOutputLog = ({
 }
 
 const INVALID_STATUS_ERROR_MESSAGE = 'HTTP Request Status Error'
-
-/**
- * Remove chaves diretas de um objeto bem definido
- * @param {*} obj
- * @returns {*[]} keys
- */
-const removeKeys = (obj, keys) => Object.entries(obj)
-  .filter(kv => !keys.includes(kv[0]))
-  .reduce((acc, kv) => {
-    acc[kv[0]] = kv[1]
-    return acc
-  }, {})
 
 const createClient = ({
   json = true,
@@ -81,6 +82,7 @@ const createClient = ({
      * @param {Boolean} [param.disableBodyLogInput] Disable body log of input (default: false).
      * @param {Boolean} [param.disableBodyLogOutput] Disable body log of output (default: false).
      * @param {String[]} [param.inputHeadersToHide] Disable log of specified headers (input).
+     * @param {String[]} [param.inputFormsToHide] Disable log of specified forms (input).
      * @param {String[]} [param.outputHeadersToHide] Disable log of specified headers (output).
      * @param {Object} [param.qs] qs option for request library.
      * @param {Object|Buffer} [param.formData] formData option for request library (multipart/form-data).
@@ -98,6 +100,7 @@ const createClient = ({
       disableBodyLogInput,
       disableBodyLogOutput,
       inputHeadersToHide = [],
+      inputFormsToHide = [],
       outputHeadersToHide = [],
       qs,
       form,
@@ -163,6 +166,7 @@ const createClient = ({
               isInvalidResponse,
               disableBodyLog,
               disableBodyLogInput,
+              inputFormsToHide,
               options,
               message
             })
