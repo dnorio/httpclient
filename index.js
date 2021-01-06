@@ -61,6 +61,12 @@ const incrementOutputLog = ({
   }
 }
 
+const hiddenOptions = (options, inputFormsToHide = [], inputHeadersToHide = []) => {
+  inputFormsToHide.forEach(form => { delete options.form[form] })
+  inputHeadersToHide.forEach(header => { delete options.headers[header] })
+  return options
+}
+
 const INVALID_STATUS_ERROR_MESSAGE = 'HTTP Request Status Error'
 
 const createClient = ({
@@ -128,7 +134,7 @@ const createClient = ({
             logger.errorEvent(
               'HTTP Request Failed',
               {
-                ...options,
+                ...hiddenOptions(options, inputFormsToHide, inputHeadersToHide),
                 error: {
                   name: err.name,
                   message: err.message,

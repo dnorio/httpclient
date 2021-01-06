@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.8.1 - 06/01/2021
+
+### Updated
+
+- Allows hiding formParams from log when http exceptions happens.
+
 ## 2.8.0 - 05/01/2021
 
 ### Updated
