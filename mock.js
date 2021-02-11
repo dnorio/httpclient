@@ -144,7 +144,7 @@ const getHttpClientModule = (httpNativeResponse = {
   return proxyquire('./index', {
     request: getRequestObject(requestResponse),
     http: getNativeHttpObject(httpNativeResponse),
-    'dnorio-logger': () => ({
+    '@dnorio/logger': () => ({
       logger: {
         infoEvent: () => {},
         errorEvent: () => {}

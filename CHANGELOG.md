@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.9.0 - 11/02/2021
+
+### Updated
+
+- ESM improvements.
+- Adds scope.
+
 ## 2.8.1 - 06/01/2021
 
 ### Updated

@@ -1,18 +1,30 @@
 {
-  "name": "dnorio-httpclient",
-  "version": "2.8.1",
+  "name": "@dnorio/httpclient",
+  "version": "2.9.0",
   "description": "A simple HTTP client for Node.js applications.",
-  "main": "index.js",
-  "scripts": {
-    "test": "NODE_ENV=TEST node_modules/mocha/bin/mocha --exit --recursive spec/*.spec.js || exit 0",
-    "coverage": "nyc --reporter=lcov --reporter=text npm run test"
-  },
+  "author": "Daniel Norio",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/dnorio/httpclient.git"
   },
-  "author": "Daniel Norio",
-  "license": "MIT",
+  "scripts": {
+    "test": "NODE_ENV=TEST node_modules/mocha/bin/mocha --exit --recursive spec/*.spec.js || exit 0",
+    "coverage": "nyc --reporter=lcov --reporter=text npm run test"
+  },
+  "main": "index.js",
+  "exports": {
+    ".": {
+      "import": "./index.mjs",
+      "require": "./index.js",
+      "default": "./index.js"
+    },
+    "./mock": {
+      "import": "./mock.mjs",
+      "require": "./mock.js",
+      "default": "./mock.js"
+    }
+  },
   "publishConfig": {
     "registry": "http://localhost:4873/"
   },
@@ -32,19 +44,19 @@
     ]
   },
   "dependencies": {
-    "request": "2.88.0"
+    "request": "2.88.2"
   },
   "devDependencies": {
-    "chai": "4.2.0",
-    "mocha": "7.1.0",
-    "nyc": "15.0.0",
+    "chai": "4.3.0",
+    "mocha": "8.3.0",
+    "nyc": "15.1.0",
     "proxyquire": "2.1.3"
   },
   "peerDependencies": {
-    "dnorio-logger": ">=3.x"
+    "@dnorio/logger": ">=3.2.x"
   },
   "peerDependenciesMeta": {
-    "logger": {
+    "@dnorio/logger": {
       "optional": false
     }
   },
