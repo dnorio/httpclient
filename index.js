@@ -14,7 +14,7 @@
 
 const request = require('request')
 const http = require('http')
-const { logger: defaultLogger, getSessionData } = require('@dnorio/logger')()
+const { logger: defaultLogger, getSessionData } = require('@dnorio/logger')(module)
 const REGEX_SUCESS_STATUS_CODES = /^2/
 const defaultOptions = {
   json: true,

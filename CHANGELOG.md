@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.9.1 - 12/02/2021
+
+### Updated
+
+- Removes injection of logger in ESM version, allowing better tracking of original caller file.
+
 ## 2.9.0 - 11/02/2021
 
 ### Updated
