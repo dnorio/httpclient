@@ -76,8 +76,9 @@ const getNativeHttpObject = (httpNativeResponse = {
     url: undefined,
     callback: () => {},
     response,
-    request: function (url, callback) {
+    request: function (url, headers, callback) {
       this.url = url
+      this.headers = headers
       this.callback = callback
       return this
     },

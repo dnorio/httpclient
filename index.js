@@ -210,9 +210,9 @@ const createClient = ({
      * @param {Function} config.formatter formatter
      * @returns {Promise} Promise with error or empty
      */
-    getHTTPWithFormatter: ({ url, req, res, formatter = (originalResponse) => originalResponse.pipe(res) }) => {
+    getHTTPWithFormatter: ({ url, req, res, headers = {}, formatter = (originalResponse) => originalResponse.pipe(res) }) => {
       return new Promise((resolve, reject) => {
-        const newReq = http.request(url, (originalResponse) => {
+        const newReq = http.request(url, { headers }, (originalResponse) => {
           const message = {
             inputs: {
               method: 'GET',

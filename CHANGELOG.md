@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.9.2 - 28/03/2021
+
+### Updated
+
+- Adds headers for getHTTPWithFormatter.
+
 ## 2.9.1 - 12/02/2021
 
 ### Updated
