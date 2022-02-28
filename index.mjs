@@ -16,12 +16,12 @@ import request from 'request'
 import http from 'http'
 import Logger from '@dnorio/logger'
 
-const { logger, getSessionData } = Logger(import.meta)
+const { logger: defaultLogger, getSessionData } = Logger(import.meta)
 const REGEX_SUCESS_STATUS_CODES = /^2/
 const defaultOptions = {
   json: true,
   adicionalOptions: {},
-  logger
+  logger: defaultLogger
 }
 
 /**
@@ -80,7 +80,8 @@ const getFileName = function () {
 
 const createClient = ({
   json = true,
-  adicionalOptions = {}
+  adicionalOptions = {},
+  logger = defaultLogger
 } = defaultOptions) => {
   const client = request.defaults(adicionalOptions)
 

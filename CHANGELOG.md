@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.9.3 - 28/02/2022
+
+### Fixed
+
+- Fixes logger injection in the creation of new instance with ESM.
+
 ## 2.9.2 - 28/03/2021
 
 ### Updated
