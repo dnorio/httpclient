@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.10.0 - 23/10/2022
+
+### Updated
+
+- Adds retry logic for EAI_AGAIN.
+
 ## 2.9.3 - 28/02/2022
 
 ### Fixed

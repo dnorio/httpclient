@@ -15,6 +15,8 @@
 const request = require('request')
 const http = require('http')
 const { logger: defaultLogger, getSessionData } = require('@dnorio/logger')(module)
+
+const HTTP_CLIENT_EAI_AGAIN_MAX_RETRIES = Number(process.env.HTTP_CLIENT_EAI_AGAIN_MAX_RETRIES || 3)
 const REGEX_SUCESS_STATUS_CODES = /^2/
 const defaultOptions = {
   json: true,
@@ -97,7 +99,7 @@ const createClient = ({
      * @param {Boolean} [param.rejectNotOkStatus] Flag for throwing errors when invalid status codes (not 2xy).
      * @returns {Promise<callHTTPResponse>} Object with response, whose request property represents parts of the input
      */
-    callHTTP: async ({
+    callHTTP: async function callHTTP ({
       method = 'GET',
       uri,
       headers = {},
@@ -114,8 +116,9 @@ const createClient = ({
       timeout = 180000,
       rejectNotOkStatus = false,
       rejectNotOkStatusMapper,
-      rejectRequestFailedMapper
-    }) => {
+      rejectRequestFailedMapper,
+      retryCount = 0
+    }) {
       const startTime = Date.now()
       const options = {
         method,
@@ -129,26 +132,49 @@ const createClient = ({
         formData
       }
       return new Promise((resolve, reject) => {
-        client(options, (err, response, body) => {
-          if (err) {
+        client(options, (error, response, body) => {
+          if (error) {
             logger.errorEvent(
               'HTTP Request Failed',
               {
                 ...hiddenOptions(options, inputFormsToHide, inputHeadersToHide),
                 error: {
-                  name: err.name,
-                  message: err.message,
-                  stack: err.stack,
-                  code: err.code,
-                  connect: err.connect,
-                  err
+                  name: error.name,
+                  message: error.message,
+                  stack: error.stack,
+                  code: error.code,
+                  connect: error.connect,
+                  error
                 },
                 responseTime: Date.now() - startTime
               }
             )
+            if (error.message.includes('EAI_AGAIN') && retryCount < HTTP_CLIENT_EAI_AGAIN_MAX_RETRIES) {
+              logger.warnEvent('HTTP Request retry EAI_AGAIN', { retryCount: retryCount + 1, method, uri, HTTP_CLIENT_EAI_AGAIN_MAX_RETRIES })
+              return callHTTP({
+                method,
+                uri,
+                headers,
+                body,
+                disableBodyLog,
+                disableBodyLogInput,
+                disableBodyLogOutput,
+                inputHeadersToHide,
+                inputFormsToHide,
+                outputHeadersToHide,
+                qs,
+                form,
+                formData,
+                timeout,
+                rejectNotOkStatus,
+                rejectNotOkStatusMapper,
+                rejectRequestFailedMapper,
+                retryCount: retryCount + 1
+              }).then(resolve, reject)
+            }
             return reject(rejectRequestFailedMapper
-              ? rejectRequestFailedMapper({ err, options })
-              : err
+              ? rejectRequestFailedMapper({ err: error, options })
+              : error
             )
           } else {
             const result = response

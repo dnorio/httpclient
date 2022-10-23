@@ -1,6 +1,6 @@
 {
   "name": "@dnorio/httpclient",
-  "version": "2.9.3",
+  "version": "2.10.0",
   "description": "A simple HTTP client for Node.js applications.",
   "author": "Daniel Norio",
   "license": "MIT",
