@@ -148,7 +148,9 @@ const getHttpClientModule = (httpNativeResponse = {
     '@dnorio/logger': () => ({
       logger: {
         infoEvent: () => {},
-        errorEvent: () => {}
+        errorEvent: () => {},
+        infoDB: () => {},
+        errorDB: () => {}
       },
       getSessionData: () => ({}),
     })

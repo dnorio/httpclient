@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.11.0 - 11/04/2023
+
+### Updated
+
+- Always propagates req-id to logs and calls. Adds support to retryDnsError and retryDnsErrorMs parameters.
+
 ## 2.10.0 - 23/10/2022
 
 ### Updated

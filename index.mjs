@@ -14,17 +14,25 @@
 
 import request from 'request'
 import http from 'http'
+import { v4 as uuidv4 } from 'uuid'
 import Logger from '@dnorio/logger'
 
 const { logger: defaultLogger, getSessionData } = Logger(import.meta)
 
 const HTTP_CLIENT_EAI_AGAIN_MAX_RETRIES = Number(process.env.HTTP_CLIENT_EAI_AGAIN_MAX_RETRIES || 3)
+const defaultRetryDnsError = process.env.HTTP_CLIENT_EAI_AGAIN_RETRY === 'true'
+const defaultRetryDnsErrorMs = Number(process.env.HTTP_CLIENT_EAI_AGAIN_RETRY_MS || 1000)
 const REGEX_SUCESS_STATUS_CODES = /^2/
 const defaultOptions = {
   json: true,
   adicionalOptions: {},
   logger: defaultLogger
 }
+
+/**
+ * @param {number} ms
+ */
+const sleepMS = (ms) => new Promise((resolve) => { setTimeout(resolve, ms) })
 
 /**
  * Remove chaves diretas de um objeto bem definido
@@ -92,20 +100,23 @@ const createClient = ({
     /** Do a http call, logs results and returns the response promise
      * @param {Object} param
      * @param {'GET'|'POST'|'PUT'|'PATCH'|'DELETE'} [param.method] HTTP Method.
-     * @param {String} param.uri URL string with protocol (Starting with http:// or https://).
+     * @param {string} param.uri URL string with protocol (Starting with http:// or https://).
      * @param {Object} [param.headers] Request headers.
      * @param {Object} [param.body] Request body (json).
-     * @param {Boolean} [param.disableBodyLog] Disable all body log (default: false).
-     * @param {Boolean} [param.disableBodyLogInput] Disable body log of input (default: false).
-     * @param {Boolean} [param.disableBodyLogOutput] Disable body log of output (default: false).
-     * @param {String[]} [param.inputHeadersToHide] Disable log of specified headers (input).
-     * @param {String[]} [param.inputFormsToHide] Disable log of specified forms (input).
-     * @param {String[]} [param.outputHeadersToHide] Disable log of specified headers (output).
+     * @param {boolean} [param.disableBodyLog] Disable all body log (default: false).
+     * @param {boolean} [param.disableBodyLogInput] Disable body log of input (default: false).
+     * @param {boolean} [param.disableBodyLogOutput] Disable body log of output (default: false).
+     * @param {string[]} [param.inputHeadersToHide] Disable log of specified headers (input).
+     * @param {string[]} [param.inputFormsToHide] Disable log of specified forms (input).
+     * @param {string[]} [param.outputHeadersToHide] Disable log of specified headers (output).
      * @param {Object} [param.qs] qs option for request library.
      * @param {Object|Buffer} [param.formData] formData option for request library (multipart/form-data).
      * @param {Object} [param.form] form option for request library (Content-type: application/x-www-form-urlencoded).
-     * @param {Number} [param.timeout] timeout in ms for request (default value is 3min).
-     * @param {Boolean} [param.rejectNotOkStatus] Flag for throwing errors when invalid status codes (not 2xy).
+     * @param {number} [param.timeout] timeout in ms for request (default value is 3min).
+     * @param {boolean} [param.rejectNotOkStatus] Flag for throwing errors when invalid status codes (not 2xy).
+     * @param {boolean} [param.retryDnsError] Flag for retrying request when occurs dns errors. Default is false or value of HTTP_CLIENT_EAI_AGAIN_RETRY env.
+     * @param {number} [param.retryDnsErrorMs] Time in ms between retries when dns error occurs. Default is 1000 or value of HTTP_CLIENT_EAI_AGAIN_RETRY_MS env.
+     * @param {number} [param.retryCount] Counter of retries done when dns error occurs. Default is 0 to count until reaches value of HTTP_CLIENT_EAI_AGAIN_MAX_RETRIES env (which defaults to 3).
      * @returns {Promise<callHTTPResponse>} Object with response, whose request property represents parts of the input
      */
     callHTTP: async function callHTTP ({
@@ -126,15 +137,18 @@ const createClient = ({
       rejectNotOkStatus = false,
       rejectNotOkStatusMapper,
       rejectRequestFailedMapper,
+      retryDnsError = defaultRetryDnsError,
+      retryDnsErrorMs = defaultRetryDnsErrorMs,
       retryCount = 0
     }) {
       const startTime = Date.now()
+      const reqId = headers['X-Req-Id'] || getSessionData().id || uuidv4()
       const file = getFileName()
       const options = {
         method,
         uri,
         timeout,
-        headers: { ...headers, 'X-Req-Id': headers['X-Req-Id'] || getSessionData().id },
+        headers: { ...headers, 'X-Req-Id': reqId },
         body,
         json,
         qs,
@@ -142,27 +156,20 @@ const createClient = ({
         formData
       }
       return new Promise((resolve, reject) => {
-        client(options, (error, response, body) => {
+        client(options, async (error, response) => {
           if (error) {
-            logger.errorDB({
-                event: 'HTTP Request Failed',
-                file
-              },
-              {
-                ...hiddenOptions(options, inputFormsToHide, inputHeadersToHide),
-                error: {
-                  name: error.name,
-                  message: error.message,
-                  stack: error.stack,
-                  code: error.code,
-                  connect: error.connect,
-                  error
-                },
+            if (error.message.includes('EAI_AGAIN') && retryDnsError && retryCount < HTTP_CLIENT_EAI_AGAIN_MAX_RETRIES) {
+              logger.warnDB({
+                event: 'HTTP Request retry EAI_AGAIN',
+                file,
+                'req-id': reqId
+              }, {
+                uri,
+                retryCount: retryCount + 1,
+                HTTP_CLIENT_EAI_AGAIN_MAX_RETRIES,
                 responseTime: Date.now() - startTime
-              }
-            )
-            if (error.message.includes('EAI_AGAIN') && retryCount < HTTP_CLIENT_EAI_AGAIN_MAX_RETRIES) {
-              logger.warnEvent('HTTP Request retry EAI_AGAIN', { retryCount: retryCount + 1, method, uri, HTTP_CLIENT_EAI_AGAIN_MAX_RETRIES })
+              })
+              await sleepMS(retryDnsErrorMs)
               return callHTTP({
                 method,
                 uri,
@@ -181,9 +188,29 @@ const createClient = ({
                 rejectNotOkStatus,
                 rejectNotOkStatusMapper,
                 rejectRequestFailedMapper,
+                retryDnsError,
+                retryDnsErrorMs,
                 retryCount: retryCount + 1
               }).then(resolve, reject)
             }
+            logger.errorDB({
+                event: 'HTTP Request Failed',
+                file,
+                'req-id': reqId
+              },
+              {
+                ...hiddenOptions(options, inputFormsToHide, inputHeadersToHide),
+                error: {
+                  name: error.name,
+                  message: error.message,
+                  stack: error.stack,
+                  code: error.code,
+                  connect: error.connect,
+                  error
+                },
+                responseTime: Date.now() - startTime
+              }
+            )
             return reject(rejectRequestFailedMapper
               ? rejectRequestFailedMapper({ err: error, options })
               : error
@@ -225,7 +252,8 @@ const createClient = ({
             if (isInvalidResponse) {
               logger.errorDB({
                 event: INVALID_STATUS_ERROR_MESSAGE,
-                file
+                file,
+                'req-id': reqId
               }, message)
               if (rejectNotOkStatus) {
                 return reject(rejectNotOkStatusMapper
@@ -236,7 +264,8 @@ const createClient = ({
             } else {
               logger.infoDB({
                 event: 'HTTP Request Status OK',
-                file
+                file,
+                'req-id': reqId
               }, message)
             }
             return resolve(result)

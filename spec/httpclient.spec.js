@@ -3,7 +3,7 @@
 const { expect } = require('chai')
 const { getResMock, getHttpClientModule } = require('../mock.js')
 
-const logger = { infoEvent: () => {}, errorEvent: () => {} }
+const logger = { infoEvent: () => {}, errorEvent: () => {}, infoDB: () => {}, errorDB: () => {} }
 
 describe('/services/httpClient', () => {
   describe('#callHTTP', () => {
