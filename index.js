@@ -1,5 +1,3 @@
-'use strict'
-
 /**
  * @typedef {Object} callHTTPResponse
  * @property {Number} statusCode output statusCode
@@ -12,8 +10,8 @@
  * @property {Object} request.headers input headers
  */
 
-const request = require('request')
-const http = require('http')
+const { URL, URLSearchParams } = require('url')
+
 const { v4: uuidv4 } = require('uuid')
 const { logger: defaultLogger, getSessionData } = require('@dnorio/logger')(module)
 
@@ -23,7 +21,7 @@ const defaultRetryDnsErrorMs = Number(process.env.HTTP_CLIENT_EAI_AGAIN_RETRY_MS
 const REGEX_SUCESS_STATUS_CODES = /^2/
 const defaultOptions = {
   json: true,
-  adicionalOptions: {},
+  stream: false,
   logger: defaultLogger
 }
 
@@ -79,29 +77,48 @@ const hiddenOptions = (options, inputFormsToHide = [], inputHeadersToHide = []) 
 
 const INVALID_STATUS_ERROR_MESSAGE = 'HTTP Request Status Error'
 
+/**
+ * @param {Response} response
+ */
+const tryParse = async (response) => {
+  let initialResult
+  try {
+    initialResult = await response.text()
+    return JSON.parse(initialResult)
+  } catch {
+    return initialResult
+  }
+}
+
+/**
+ * Computes elapsedTime string
+ * @param {[number, number]} hrTimeEnd
+ * @param {[number, number]} hrTimeStart
+ */
+const computeResponseTimeStrFromHrTimes = (hrTimeEnd, hrTimeStart) =>
+  `${((hrTimeEnd[0] - hrTimeStart[0]) * 1e3 + (hrTimeEnd[1] - hrTimeStart[1]) * 1e-6).toFixed(3)}ms`
+
 const createClient = ({
   json = true,
-  adicionalOptions = {},
+  stream = false,
   logger = defaultLogger
 } = defaultOptions) => {
-  const client = request.defaults(adicionalOptions)
-
   return {
-    client,
+    fetch,
     /** Do a http call, logs results and returns the response promise
      * @param {Object} param
      * @param {'GET'|'POST'|'PUT'|'PATCH'|'DELETE'} [param.method] HTTP Method.
      * @param {string} param.uri URL string with protocol (Starting with http:// or https://).
-     * @param {Object} [param.headers] Request headers.
-     * @param {Object} [param.body] Request body (json).
+     * @param {Object.<string, string>} [param.headers] Request headers.
+     * @param {Object.<string, any>} [param.body] Request body (json).
      * @param {boolean} [param.disableBodyLog] Disable all body log (default: false).
      * @param {boolean} [param.disableBodyLogInput] Disable body log of input (default: false).
      * @param {boolean} [param.disableBodyLogOutput] Disable body log of output (default: false).
      * @param {string[]} [param.inputHeadersToHide] Disable log of specified headers (input).
      * @param {string[]} [param.inputFormsToHide] Disable log of specified forms (input).
      * @param {string[]} [param.outputHeadersToHide] Disable log of specified headers (output).
-     * @param {Object} [param.qs] qs option for request library.
-     * @param {Object|Buffer} [param.formData] formData option for request library (multipart/form-data).
+     * @param {Object.<string, string>} [param.qs] qs option.
+     * @param {Object.<string, string>} [param.formData] formData option for request library (multipart/form-data).
      * @param {Object} [param.form] form option for request library (Content-type: application/x-www-form-urlencoded).
      * @param {number} [param.timeout] timeout in ms for request (default value is 3min).
      * @param {boolean} [param.rejectNotOkStatus] Flag for throwing errors when invalid status codes (not 2xy).
@@ -124,15 +141,15 @@ const createClient = ({
       qs,
       form,
       formData,
-      timeout = 180000,
-      rejectNotOkStatus = false,
+      timeout = 30000,
+      rejectNotOkStatus = true,
       rejectNotOkStatusMapper,
       rejectRequestFailedMapper,
       retryDnsError = defaultRetryDnsError,
       retryDnsErrorMs = defaultRetryDnsErrorMs,
       retryCount = 0
     }) {
-      const startTime = Date.now()
+      const hrTimeStart = process.hrtime()
       const reqId = headers['X-Req-Id'] || getSessionData().id || uuidv4()
       const options = {
         method,
@@ -145,163 +162,168 @@ const createClient = ({
         form,
         formData
       }
-      return new Promise((resolve, reject) => {
-        client(options, async (error, response) => {
-          if (error) {
-            if (error.message.includes('EAI_AGAIN') && retryDnsError && retryCount < HTTP_CLIENT_EAI_AGAIN_MAX_RETRIES) {
-              logger.warnDB({
-                event: 'HTTP Request retry EAI_AGAIN',
-                'req-id': reqId
-              }, { uri, retryCount: retryCount + 1, HTTP_CLIENT_EAI_AGAIN_MAX_RETRIES, responseTime: Date.now() - startTime })
-              await sleepMS(retryDnsErrorMs)
-              return callHTTP({
-                method,
-                uri,
-                headers,
-                body,
-                disableBodyLog,
-                disableBodyLogInput,
-                disableBodyLogOutput,
-                inputHeadersToHide,
-                inputFormsToHide,
-                outputHeadersToHide,
-                qs,
-                form,
-                formData,
-                timeout,
-                rejectNotOkStatus,
-                rejectNotOkStatusMapper,
-                rejectRequestFailedMapper,
-                retryDnsError,
-                retryDnsErrorMs,
-                retryCount: retryCount + 1
-              }).then(resolve, reject)
-            }
-            logger.errorDB(
-              {
-                event: 'HTTP Request Failed',
-                'req-id': reqId
-              },
-              {
-                ...hiddenOptions(options, inputFormsToHide, inputHeadersToHide),
-                error: {
-                  name: error.name,
-                  message: error.message,
-                  stack: error.stack,
-                  code: error.code,
-                  connect: error.connect,
-                  error
-                },
-                retryCount,
-                responseTime: Date.now() - startTime
-              }
-            )
-            return reject(rejectRequestFailedMapper
-              ? rejectRequestFailedMapper({ err: error, options })
-              : error
-            )
-          } else {
-            const result = response
-
-            const message = {
-              inputs: {
-                method: options.method,
-                uri: options.uri,
-                qs: options.qs,
-                headers: (inputHeadersToHide.length && removeKeys(options.headers, inputHeadersToHide)) || options.headers
-              },
-              outputs: {
-                statusCode: result.statusCode,
-                headers: (outputHeadersToHide.length && removeKeys(result.headers, outputHeadersToHide)) || result.headers
-              },
-              responseTime: Date.now() - startTime
-            }
-            const isInvalidResponse = !(REGEX_SUCESS_STATUS_CODES.test(String(result.statusCode)))
-
-            incrementInputLog({
-              isInvalidResponse,
-              disableBodyLog,
-              disableBodyLogInput,
-              inputFormsToHide,
-              options,
-              message
-            })
-            incrementOutputLog({
-              isInvalidResponse,
-              disableBodyLog,
-              disableBodyLogOutput,
-              message,
-              result
-            })
-
-            if (isInvalidResponse) {
-              logger.errorDB({
-                event: INVALID_STATUS_ERROR_MESSAGE,
-                'req-id': reqId
-              }, message)
-              if (rejectNotOkStatus) {
-                return reject(rejectNotOkStatusMapper
-                  ? rejectNotOkStatusMapper({ options, body: result.body, statusCode: result.statusCode })
-                  : Error(INVALID_STATUS_ERROR_MESSAGE)
-                )
-              }
-            } else {
-              logger.infoDB({
-                event: 'HTTP Request Status OK',
-                'req-id': reqId
-              }, message)
-            }
-            return resolve(result)
-          }
-        })
-      })
-    },
-
-    /**
-     * @description Do a HTTP GET, modify both req and res objects, and optionally receives a formatter function for the response.
-     * @param {Object} config - Config object for request
-     * @param {string} config.url url
-     * @param {Object} config.req req object
-     * @param {Object} config.res res object
-     * @param {Function} config.formatter formatter
-     * @returns {Promise} Promise with error or empty
-     */
-    getHTTPWithFormatter: ({ url, req, res, headers = {}, formatter = (originalResponse) => originalResponse.pipe(res) }) => {
-      return new Promise((resolve, reject) => {
-        const newReq = http.request(url, { headers }, (originalResponse) => {
-          const message = {
-            inputs: {
-              method: 'GET',
-              uri: url
-            },
-            outputs: {
-              statusCode: originalResponse.statusCode,
-              headers: originalResponse.headers
-            }
-          }
-
-          if (!(REGEX_SUCESS_STATUS_CODES.test(String(originalResponse.statusCode)))) {
-            logger.errorEvent(INVALID_STATUS_ERROR_MESSAGE, message)
-          } else {
-            logger.infoEvent('HTTP Request Status OK', message)
-          }
-
-          formatter(originalResponse)
-        })
-          .on('error', (err) => {
-            logger.errorEvent(
-              'getHTTPWithFormatter ERROR',
-              {
-                message: err.message,
-                code: err.code,
-                stack: err.stack,
-              }
-            )
-            reject(err)
+      let returnResult = null
+      let returnError = null
+      let timeoutId = null
+      try {
+        const url = new URL(uri)
+        if (qs && Object.keys(qs).length) {
+          url.search = new URLSearchParams(qs).toString()
+        }
+        let inputBody = body
+        if (formData) {
+          const formDataObj = new FormData()
+          Object.entries(formData).forEach((key, value) => {
+            formDataObj.set(key, value)
           })
-          .on('end', resolve)
-        req.pipe(newReq)
-      })
+          inputBody = formDataObj
+        } else if (form) {
+          inputBody = new URLSearchParams(form)
+          options.headers['Content-Type'] = 'application/x-www-form-urlencoded;charset=UTF-8'
+        } else if (json) {
+          inputBody = JSON.stringify(body)
+        }
+        const controller = new AbortController()
+        timeoutId = setTimeout(() => controller.abort(), timeout)
+        const rawResult = await this.fetch(uri, {
+          method,
+          headers: options.headers,
+          body: inputBody,
+          signal: controller.signal
+        })
+        let resultBody = rawResult.body
+        if (!stream) {
+          resultBody = json ? (await tryParse(rawResult)) : rawResult.text()
+        }
+        clearTimeout(timeoutId)
+        const result = {
+          headers: { ...rawResult.headers.values() },
+          body: resultBody,
+          statusCode: rawResult.status
+        }
+        const hrTimeEnd = process.hrtime()
+        const message = {
+          inputs: {
+            method: options.method,
+            uri: options.uri,
+            qs: options.qs,
+            headers: (inputHeadersToHide.length && removeKeys(options.headers, inputHeadersToHide)) || options.headers
+          },
+          outputs: {
+            statusCode: result.statusCode,
+            headers: (outputHeadersToHide.length && removeKeys(result.headers, outputHeadersToHide)) || result.headers
+          },
+          responseTime: computeResponseTimeStrFromHrTimes(hrTimeEnd, hrTimeStart)
+        }
+        const isInvalidResponse = !(REGEX_SUCESS_STATUS_CODES.test(String(result.statusCode)))
+
+        incrementInputLog({
+          isInvalidResponse,
+          disableBodyLog,
+          disableBodyLogInput,
+          inputFormsToHide,
+          options,
+          message
+        })
+        incrementOutputLog({
+          isInvalidResponse,
+          disableBodyLog,
+          disableBodyLogOutput,
+          message,
+          result
+        })
+
+        if (isInvalidResponse) {
+          logger.errorDB({
+            event: INVALID_STATUS_ERROR_MESSAGE,
+            'req-id': reqId
+          }, message)
+          if (rejectNotOkStatus) {
+            returnError = rejectNotOkStatusMapper
+              ? rejectNotOkStatusMapper({ options, body: result.body, statusCode: result.statusCode })
+              : Error(INVALID_STATUS_ERROR_MESSAGE)
+          }
+        } else {
+          logger.infoDB({
+            event: 'HTTP Request Status OK',
+            'req-id': reqId
+          }, message)
+        }
+        returnResult = result
+      } catch (error) {
+        if (timeoutId) {
+          clearTimeout(timeoutId)
+        }
+        const hrTimeEnd = process.hrtime()
+        if (error.message.includes('EAI_AGAIN') && retryDnsError && retryCount < HTTP_CLIENT_EAI_AGAIN_MAX_RETRIES) {
+          logger.warnDB({
+            event: 'HTTP Request retry EAI_AGAIN',
+            'req-id': reqId
+          }, {
+            uri,
+            retryCount: retryCount + 1,
+            HTTP_CLIENT_EAI_AGAIN_MAX_RETRIES,
+            responseTime: computeResponseTimeStrFromHrTimes(hrTimeEnd, hrTimeStart)
+          })
+          await sleepMS(retryDnsErrorMs)
+          return callHTTP({
+            method,
+            uri,
+            headers,
+            body,
+            disableBodyLog,
+            disableBodyLogInput,
+            disableBodyLogOutput,
+            inputHeadersToHide,
+            inputFormsToHide,
+            outputHeadersToHide,
+            qs,
+            form,
+            formData,
+            timeout,
+            rejectNotOkStatus,
+            rejectNotOkStatusMapper,
+            rejectRequestFailedMapper,
+            retryDnsError,
+            retryDnsErrorMs,
+            retryCount: retryCount + 1
+          })
+        }
+        let customError = error
+        let customErrorForLog = {
+          message: error.message,
+          cause: error.cause,
+          name: error.name,
+          stack: error.stack
+        }
+        if (error.name === 'AbortError') {
+          customError = Error('Request Timeout')
+          customErrorForLog = {
+            message: customError.message,
+            stack: customError.stack
+          }
+        }
+        logger.errorDB(
+          {
+            event: 'HTTP Request Failed',
+            'req-id': reqId
+          },
+          {
+            ...hiddenOptions(options, inputFormsToHide, inputHeadersToHide),
+            error: customErrorForLog,
+            retryCount,
+            responseTime: computeResponseTimeStrFromHrTimes(hrTimeEnd, hrTimeStart),
+            timeout: `${timeout}ms`
+          }
+        )
+        returnError = rejectRequestFailedMapper
+          ? rejectRequestFailedMapper({ err: customError, options })
+          : customError
+      }
+      if (returnError) {
+        throw returnError
+      }
+      return returnResult
     }
   }
 }

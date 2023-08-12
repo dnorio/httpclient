@@ -1,5 +1,26 @@
 # Changelog
 
+## 3.0.0 - 12/08/2023
+
+### Updated
+
+- Minimal nodejs support is v16.15.0 using flag --no-experimental-fetch and v18.0.0 without the flag;
+- Prepares to use fetch api;
+- Drops out request lib and try to support initially most of cases using fetch api;
+- rejectNotOkStatus is now true by default;
+- Default timeout now is 30s;
+- Removes adicionalOptions property;
+- Removes client return from constructor;
+- Adds fetch at the constructor return (todo: proxied version to garantee logs);
+- Removes interface httpWithFormatter;
+- Uses process.hrtime() instead of Date.now() to compute responseTime with microsec precision.
+
+### Intermediary versions
+
+#### 3.0.0-beta.1 - 12/08/2023
+
+- Initial implementation of v3 changes.
+
 ## 2.11.0 - 11/04/2023
 
 ### Updated

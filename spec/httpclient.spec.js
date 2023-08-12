@@ -1,7 +1,7 @@
 'use strict'
 
 const { expect } = require('chai')
-const { getResMock, getHttpClientModule } = require('../mock.js')
+const { getResMock, getHttpClientModule } = require('./mock.spec')
 
 const logger = { infoEvent: () => {}, errorEvent: () => {}, infoDB: () => {}, errorDB: () => {} }
 
@@ -10,7 +10,7 @@ describe('/services/httpClient', () => {
     it('Should do GET Request without errors', (done) => {
       const httpClient = getHttpClientModule()
       const client = httpClient(undefined, logger)
-      client.callHTTP({ method: 'GET', uri: 'http://www.google.com' })
+      client.callHTTP({ method: 'GET', uri: 'http://www.google.com', rejectNotOkStatus: false })
         .then((resp) => {
           expect(resp.statusCode).to.be.equal(200)
           done()
@@ -23,7 +23,7 @@ describe('/services/httpClient', () => {
       const client = httpClient({
         json: true
       }, logger)
-      client.callHTTP({ method: 'GET', uri: 'http://www.google.com' })
+      client.callHTTP({ method: 'GET', uri: 'http://www.google.com', rejectNotOkStatus: false })
         .then((resp) => {
           expect(resp.statusCode).to.be.equal(200)
           done()
@@ -34,7 +34,7 @@ describe('/services/httpClient', () => {
     it('Should get 404 status properly', (done) => {
       const httpClient = getHttpClientModule()
       const client = httpClient()
-      client.callHTTP({ method: 'GET', uri: 'http://httpstat.us/404' })
+      client.callHTTP({ method: 'GET', uri: 'http://httpstat.us/404', rejectNotOkStatus: false })
         .then((resp) => {
           expect(resp.statusCode).to.be.equal(404)
           done()
@@ -48,55 +48,9 @@ describe('/services/httpClient', () => {
         .then((resp) => {
           done('The promise must be rejected')
         }).catch((err) => {
-          expect(err.name).to.be.equal('RequestError')
-          expect(err.message).to.contains('Invalid URI')
+          expect(err.message).to.contains('Invalid URL')
           done()
         })
-    })
-  })
-
-  describe('#getHTTPWithFormatter', () => {
-    it('Should do GET Request without errors', (done) => {
-      const httpClient = getHttpClientModule()
-      const client = httpClient(undefined, logger)
-      const req = {}
-      const res = getResMock()
-      const formatter = () => {}
-      const url = 'qualquer'
-      client.getHTTPWithFormatter({ url, req, res, formatter })
-        .then((resp) => {
-          expect(resp.statusCode).to.be.equal(200)
-          done()
-        })
-        .catch((err) => done(err))
-    })
-
-    it('Should do GET Request and log properly when status is not 2xx', (done) => {
-      const httpClient = getHttpClientModule({ statusCode: 404, body: 'Not found mock' })
-      const client = httpClient(undefined, logger)
-      const req = {}
-      const res = getResMock()
-      const url = 'qualquer'
-      client.getHTTPWithFormatter({ url, req, res })
-        .then((resp) => {
-          expect(resp.statusCode).to.be.equal(404)
-          done()
-        })
-        .catch((err) => done(err))
-    })
-
-    it('Should get error from http.request', (done) => {
-      const httpClient = getHttpClientModule({ statusCode: 404, body: 'Not found mock', error: new Error('Something went wrong with http.request') })
-      const client = httpClient(undefined, logger)
-      const req = {}
-      const res = getResMock()
-      const url = 'qualquer'
-      client.getHTTPWithFormatter({ url, req, res })
-        .then((resp) => {
-          expect(resp.statusCode).to.be.equal(404)
-          done('Should get error')
-        })
-        .catch(() => done())
     })
   })
 })
