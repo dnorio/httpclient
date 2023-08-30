@@ -181,6 +181,7 @@ const createClient = ({
           inputBody = new URLSearchParams(form)
           options.headers['Content-Type'] = 'application/x-www-form-urlencoded;charset=UTF-8'
         } else if (json) {
+          options.headers['Content-Type'] = 'application/json'
           inputBody = JSON.stringify(body)
         }
         const controller = new AbortController()

@@ -25,6 +25,10 @@
 
 - Fixes missing getFileName at ESM version.
 
+#### 3.0.0-beta.3 - 30/08/2023
+
+- Fixes content-type.
+
 ## 2.11.0 - 11/04/2023
 
 ### Updated
