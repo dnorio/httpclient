@@ -29,6 +29,10 @@
 
 - Fixes content-type.
 
+#### 3.0.0-beta.4 - 30/08/2023
+
+- Fixes retry check logic for EAI_AGAIN errors
+
 ## 2.11.0 - 11/04/2023
 
 ### Updated

@@ -256,7 +256,7 @@ const createClient = ({
           clearTimeout(timeoutId)
         }
         const hrTimeEnd = process.hrtime()
-        if (error.message.includes('EAI_AGAIN') && retryDnsError && retryCount < HTTP_CLIENT_EAI_AGAIN_MAX_RETRIES) {
+        if (error.cause?.code === 'EAI_AGAIN' && retryDnsError && retryCount < HTTP_CLIENT_EAI_AGAIN_MAX_RETRIES) {
           logger.warnDB({
             event: 'HTTP Request retry EAI_AGAIN',
             'req-id': reqId
