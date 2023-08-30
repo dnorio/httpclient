@@ -21,6 +21,10 @@
 
 - Initial implementation of v3 changes.
 
+#### 3.0.0-beta.2 - 30/08/2023
+
+- Fixes missing getFileName at ESM version.
+
 ## 2.11.0 - 11/04/2023
 
 ### Updated
