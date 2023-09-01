@@ -33,6 +33,10 @@
 
 - Fixes retry check logic for EAI_AGAIN errors
 
+#### 3.0.0-beta.5 - 01/09/2023
+
+- Improves file logging
+
 ## 2.11.0 - 11/04/2023
 
 ### Updated

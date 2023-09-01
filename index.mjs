@@ -96,7 +96,7 @@ const getFileName = function () {
   const obj = {}
   Error.captureStackTrace(obj, getFileName)
   let stackLine = obj.stack.split('\n')[2]
-  return stackLine ? stackLine.split('(').pop().split(')').shift() : ''
+  return stackLine ? stackLine.split('(').pop().split(')').shift().split('file://').pop() : ''
 }
 
 /**
