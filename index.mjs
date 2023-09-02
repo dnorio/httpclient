@@ -159,13 +159,18 @@ const createClient = ({
       retryCount = 0
     }) {
       const hrTimeStart = process.hrtime()
-      const reqId = headers['X-Req-Id'] || getSessionData().id || uuidv4()
+      const inputHeaders = { ...headers }
+      let reqId = inputHeaders['x-req-id'] || inputHeaders['X-Req-Id']
+      if (!reqId) {
+        reqId = getSessionData().id || uuidv4()
+        inputHeaders['X-Req-Id'] = reqId
+      }
       const file = getFileName()
       const options = {
         method,
         uri,
         timeout,
-        headers: { ...headers, 'X-Req-Id': reqId },
+        headers: inputHeaders,
         body,
         json,
         qs,
@@ -181,6 +186,8 @@ const createClient = ({
           url.search = new URLSearchParams(qs).toString()
         }
         let inputBody = body
+        const hasContentTypeHeader = options.headers['content-type'] || options.headers['Content-Type']
+        let contentTypeHeader
         if (formData) {
           const formDataObj = new FormData()
           Object.entries(formData).forEach((key, value) => {
@@ -189,10 +196,13 @@ const createClient = ({
           inputBody = formDataObj
         } else if (form) {
           inputBody = new URLSearchParams(form)
-          options.headers['Content-Type'] = 'application/x-www-form-urlencoded;charset=UTF-8'
+          contentTypeHeader = 'application/x-www-form-urlencoded;charset=UTF-8'
         } else if (json) {
-          options.headers['Content-Type'] = 'application/json'
           inputBody = JSON.stringify(body)
+          contentTypeHeader = 'application/json'
+        }
+        if (!hasContentTypeHeader && contentTypeHeader) {
+          options.headers['Content-Type'] = contentTypeHeader
         }
         const controller = new AbortController()
         timeoutId = setTimeout(() => controller.abort(), timeout)

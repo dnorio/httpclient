@@ -37,6 +37,10 @@
 
 - Improves file logging
 
+#### 3.0.0-beta.6 - 02/09/2023
+
+- Set X-Req-Id and Content-Type only when necessary
+
 ## 2.11.0 - 11/04/2023
 
 ### Updated
