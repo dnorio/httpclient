@@ -1,13 +1,5 @@
 /**
- * @typedef {Object} callHTTPResponse
- * @property {Number} statusCode output statusCode
- * @property {*} body output body
- * @property {*} headers output headers
- * @property {Object} request
- * @property {Object} request.uri
- * @property {Number} request.port
- * @property {'GET'|'POST'|'PUT'|'PATCH'|'DELETE'} request.method input method
- * @property {Object} request.headers input headers
+ * @typedef {{ headers: Object.<string, string>, body: ReadableStream<Uint8Array> | string | Object.<string, any> | Array | null, statusCode: number }} callHTTPResponse
  */
 
 const { URL, URLSearchParams } = require('url')
@@ -125,7 +117,7 @@ const createClient = ({
      * @param {boolean} [param.retryDnsError] Flag for retrying request when occurs dns errors. Default is false or value of HTTP_CLIENT_EAI_AGAIN_RETRY env.
      * @param {number} [param.retryDnsErrorMs] Time in ms between retries when dns error occurs. Default is 1000 or value of HTTP_CLIENT_EAI_AGAIN_RETRY_MS env.
      * @param {number} [param.retryCount] Counter of retries done when dns error occurs. Default is 0 to count until reaches value of HTTP_CLIENT_EAI_AGAIN_MAX_RETRIES env (which defaults to 3).
-     * @returns {Promise<callHTTPResponse>} Object with response, whose request property represents parts of the input
+     * @returns {Promise<callHTTPResponse>}
      */
     callHTTP: async function callHTTP ({
       method = 'GET',
@@ -208,7 +200,7 @@ const createClient = ({
         }
         clearTimeout(timeoutId)
         const result = {
-          headers: { ...rawResult.headers.values() },
+          headers: Object.fromEntries(rawResult.headers.entries()),
           body: resultBody,
           statusCode: rawResult.status
         }
