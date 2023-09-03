@@ -169,6 +169,11 @@ const createClient = ({
         form,
         formData
       }
+      if (options.body && (method === 'GET' || method === 'HEAD')) {
+        delete options.body
+        delete options.headers['content-length']
+        delete options.headers['Content-Length']
+      }
       let returnResult = null
       let returnError = null
       let timeoutId = null
@@ -177,7 +182,7 @@ const createClient = ({
         if (qs && Object.keys(qs).length) {
           url.search = new URLSearchParams(qs).toString()
         }
-        let inputBody = body
+        let inputBody = options.body
         const hasContentTypeHeader = options.headers['content-type'] || options.headers['Content-Type']
         let contentTypeHeader
         if (formData) {
@@ -190,7 +195,7 @@ const createClient = ({
           inputBody = new URLSearchParams(form)
           contentTypeHeader = 'application/x-www-form-urlencoded;charset=UTF-8'
         } else if (json) {
-          inputBody = JSON.stringify(body)
+          inputBody = JSON.stringify(options.body)
           contentTypeHeader = 'application/json'
         }
         if (!hasContentTypeHeader && contentTypeHeader) {

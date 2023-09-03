@@ -45,6 +45,10 @@
 
 - Fixes out headers returning, updates output definition from callHTTP
 
+#### 3.0.0-beta.8 - 03/09/2023
+
+- Prevents TypeError: Request with GET/HEAD method cannot have body Exception
+
 ## 2.11.0 - 11/04/2023
 
 ### Updated
