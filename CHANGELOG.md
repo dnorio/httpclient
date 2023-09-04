@@ -14,6 +14,9 @@
 - Adds fetch at the constructor return (todo: proxied version to garantee logs);
 - Removes interface httpWithFormatter;
 - Uses process.hrtime() instead of Date.now() to compute responseTime with microsec precision.
+- If client is instanciated with stream=true, so the resolved body is a ReadableStream;
+- Default value of inputHeadersToHide now is ['authorization', 'Authorization', 'access_token'];
+- Allows to retry other type of errors through the option retryErrorCodes (default value is ['EAI_AGAIN']). It is recommended to use the value ['EAI_AGAIN', 'UND_ERR_SOCKET'] for read-only calls.
 
 ### Intermediary versions
 
@@ -48,6 +51,10 @@
 #### 3.0.0-beta.8 - 03/09/2023
 
 - Prevents TypeError: Request with GET/HEAD method cannot have body Exception
+
+#### 3.0.0-beta.9 - 04/09/2023
+
+- Adds error handling improvements
 
 ## 2.11.0 - 11/04/2023
 

@@ -10,7 +10,6 @@ const { logger: defaultLogger, getSessionData } = require('@dnorio/logger')(modu
 const HTTP_CLIENT_EAI_AGAIN_MAX_RETRIES = Number(process.env.HTTP_CLIENT_EAI_AGAIN_MAX_RETRIES || 3)
 const defaultRetryDnsError = process.env.HTTP_CLIENT_EAI_AGAIN_RETRY === 'true'
 const defaultRetryDnsErrorMs = Number(process.env.HTTP_CLIENT_EAI_AGAIN_RETRY_MS || 1000)
-const REGEX_SUCESS_STATUS_CODES = /^2/
 const defaultOptions = {
   json: true,
   stream: false,
@@ -116,7 +115,8 @@ const createClient = ({
      * @param {boolean} [param.rejectNotOkStatus] Flag for throwing errors when invalid status codes (not 2xy).
      * @param {boolean} [param.retryDnsError] Flag for retrying request when occurs dns errors. Default is false or value of HTTP_CLIENT_EAI_AGAIN_RETRY env.
      * @param {number} [param.retryDnsErrorMs] Time in ms between retries when dns error occurs. Default is 1000 or value of HTTP_CLIENT_EAI_AGAIN_RETRY_MS env.
-     * @param {number} [param.retryCount] Counter of retries done when dns error occurs. Default is 0 to count until reaches value of HTTP_CLIENT_EAI_AGAIN_MAX_RETRIES env (which defaults to 3).
+     * @param {string[]} [param.retryErrorCodes] Array of errorCodes to be retried safely. Defaults to ['EAI_AGAIN'].
+     * @param {number} [param.retryCount] Counter of retries done when errors occurs. Default is 0 to count until reaches value of HTTP_CLIENT_EAI_AGAIN_MAX_RETRIES env (which defaults to 3).
      * @returns {Promise<callHTTPResponse>}
      */
     callHTTP: async function callHTTP ({
@@ -127,7 +127,7 @@ const createClient = ({
       disableBodyLog,
       disableBodyLogInput,
       disableBodyLogOutput,
-      inputHeadersToHide = [],
+      inputHeadersToHide = ['authorization', 'Authorization', 'access_token'],
       inputFormsToHide = [],
       outputHeadersToHide = [],
       qs,
@@ -139,6 +139,7 @@ const createClient = ({
       rejectRequestFailedMapper,
       retryDnsError = defaultRetryDnsError,
       retryDnsErrorMs = defaultRetryDnsErrorMs,
+      retryErrorCodes = ['EAI_AGAIN'],
       retryCount = 0
     }) {
       const hrTimeStart = process.hrtime()
@@ -223,7 +224,7 @@ const createClient = ({
           },
           responseTime: computeResponseTimeStrFromHrTimes(hrTimeEnd, hrTimeStart)
         }
-        const isInvalidResponse = !(REGEX_SUCESS_STATUS_CODES.test(String(result.statusCode)))
+        const isInvalidResponse = !(String(result.statusCode).startsWith('2'))
 
         incrementInputLog({
           isInvalidResponse,
@@ -263,9 +264,10 @@ const createClient = ({
           clearTimeout(timeoutId)
         }
         const hrTimeEnd = process.hrtime()
-        if (error.cause?.code === 'EAI_AGAIN' && retryDnsError && retryCount < HTTP_CLIENT_EAI_AGAIN_MAX_RETRIES) {
+        const errorCode = error.cause?.code
+        if (retryErrorCodes.includes(errorCode) && retryDnsError && retryCount < HTTP_CLIENT_EAI_AGAIN_MAX_RETRIES) {
           logger.warnDB({
-            event: 'HTTP Request retry EAI_AGAIN',
+            event: `HTTP Request retry ${errorCode}`,
             'req-id': reqId
           }, {
             uri,
@@ -294,6 +296,7 @@ const createClient = ({
             rejectRequestFailedMapper,
             retryDnsError,
             retryDnsErrorMs,
+            retryErrorCodes,
             retryCount: retryCount + 1
           })
         }
