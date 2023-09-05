@@ -56,6 +56,10 @@
 
 - Adds error handling improvements
 
+#### 3.0.0-beta.10 - 05/09/2023
+
+- Fixes retry of UND_ERR_SOCKET
+
 ## 2.11.0 - 11/04/2023
 
 ### Updated

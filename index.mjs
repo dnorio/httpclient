@@ -103,8 +103,9 @@ const createClient = ({
   stream = false,
   logger = defaultLogger
 } = defaultOptions) => {
+  const httpClientFetch = fetch
   return {
-    fetch,
+    fetch: httpClientFetch,
     /** Do a http call, logs results and returns the response promise
      * @param {Object} param
      * @param {'GET'|'POST'|'PUT'|'PATCH'|'DELETE'} [param.method] HTTP Method.
@@ -204,7 +205,7 @@ const createClient = ({
         }
         const controller = new AbortController()
         timeoutId = setTimeout(() => controller.abort(), timeout)
-        const rawResult = await this.fetch(uri, {
+        const rawResult = await httpClientFetch(uri, {
           method,
           headers: options.headers,
           body: inputBody,

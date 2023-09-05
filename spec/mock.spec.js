@@ -85,6 +85,9 @@ const getHttpClientModule = (fetchResponse = {
 }) => {
   const mockFetch = createFetchMock(fetchResponse)
 
+  // Replace global fetch for the test
+  global.fetch = mockFetch
+
   const httpClientModule = proxyquire('../index', {
     '@dnorio/logger': () => ({
       logger: {
@@ -99,11 +102,7 @@ const getHttpClientModule = (fetchResponse = {
     })
   })
 
-  return (options, logger) => {
-    const client = httpClientModule(options, logger)
-    client.fetch = mockFetch
-    return client
-  }
+  return httpClientModule
 }
 
 module.exports = {
