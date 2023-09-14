@@ -195,7 +195,7 @@ const createClient = ({
         }
         const controller = new AbortController()
         timeoutId = setTimeout(() => controller.abort(), timeout)
-        const rawResult = await httpClientFetch(uri, {
+        const rawResult = await httpClientFetch(url.href, {
           method,
           headers: options.headers,
           body: inputBody,

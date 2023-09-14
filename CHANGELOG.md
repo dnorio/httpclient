@@ -60,6 +60,10 @@
 
 - Fixes retry of UND_ERR_SOCKET
 
+#### 3.0.0-beta.11 - 14/09/2023
+
+- Fixes use of query parameters
+
 ## 2.11.0 - 11/04/2023
 
 ### Updated
