@@ -203,7 +203,7 @@ const createClient = ({
         })
         let resultBody = rawResult.body
         if (!stream) {
-          resultBody = json ? (await tryParse(rawResult)) : rawResult.text()
+          resultBody = json ? (await tryParse(rawResult)) : (await rawResult.text())
         }
         clearTimeout(timeoutId)
         const result = {
