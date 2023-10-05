@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.0.0 - 12/08/2023
+## 3.0.0 - 12/08/2023 - 05/10/2023
 
 ### Updated
 
@@ -67,6 +67,10 @@
 #### 3.0.0-beta.12 - 15/09/2023
 
 - Fixes missing await for non-json calls
+
+#### 3.0.0 - 05/10/2023
+
+- Logs inner error from cause when available. Closes v3 release version.
 
 ## 2.11.0 - 11/04/2023
 

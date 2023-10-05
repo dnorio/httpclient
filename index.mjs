@@ -317,7 +317,9 @@ const createClient = ({
         let customError = error
         let customErrorForLog = {
           message: error.message,
-          cause: error.cause,
+          cause: error.cause instanceof Error
+            ? { name: error.cause.name, message: error.cause.message, stack: error.cause.stack }
+            : error.cause,
           name: error.name,
           stack: error.stack
         }
