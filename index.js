@@ -1,5 +1,5 @@
 /**
- * @typedef {{ headers: Object.<string, string>, body: ReadableStream<Uint8Array> | string | Object.<string, any> | Array | null, statusCode: number }} callHTTPResponse
+ * @typedef {{ headers: Object.<string, string>, body: ReadableStream<Uint8Array> | string | Object.<string, any> | Array | null, statusCode: number, responseTime: number }} callHTTPResponse
  */
 
 const { URL, URLSearchParams } = require('url')
@@ -87,7 +87,7 @@ const tryParse = async (response) => {
  * @param {[number, number]} hrTimeStart
  */
 const computeResponseTimeStrFromHrTimes = (hrTimeEnd, hrTimeStart) =>
-  `${((hrTimeEnd[0] - hrTimeStart[0]) * 1e3 + (hrTimeEnd[1] - hrTimeStart[1]) * 1e-6).toFixed(3)}ms`
+  Number(((hrTimeEnd[0] - hrTimeStart[0]) * 1e3 + (hrTimeEnd[1] - hrTimeStart[1]) * 1e-6).toFixed(3))
 
 const createClient = ({
   json = true,
@@ -222,9 +222,12 @@ const createClient = ({
           outputs: {
             statusCode: result.statusCode,
             headers: (outputHeadersToHide.length && removeKeys(result.headers, outputHeadersToHide)) || result.headers
-          },
-          responseTime: computeResponseTimeStrFromHrTimes(hrTimeEnd, hrTimeStart)
+          }
         }
+        const responseTime = computeResponseTimeStrFromHrTimes(hrTimeEnd, hrTimeStart)
+        message.responseTime = `${responseTime}ms`
+        result.responseTime = responseTime
+
         const isInvalidResponse = !(String(result.statusCode).startsWith('2'))
 
         incrementInputLog({
@@ -274,7 +277,7 @@ const createClient = ({
             uri,
             retryCount: retryCount + 1,
             HTTP_CLIENT_EAI_AGAIN_MAX_RETRIES,
-            responseTime: computeResponseTimeStrFromHrTimes(hrTimeEnd, hrTimeStart)
+            responseTime: `${computeResponseTimeStrFromHrTimes(hrTimeEnd, hrTimeStart)}ms`
           })
           await sleepMS(retryDnsErrorMs)
           return callHTTP({
@@ -326,7 +329,7 @@ const createClient = ({
             ...hiddenOptions(options, inputFormsToHide, inputHeadersToHide),
             error: customErrorForLog,
             retryCount,
-            responseTime: computeResponseTimeStrFromHrTimes(hrTimeEnd, hrTimeStart),
+            responseTime: `${computeResponseTimeStrFromHrTimes(hrTimeEnd, hrTimeStart)}ms`,
             timeout: `${timeout}ms`
           }
         )

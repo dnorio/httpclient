@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.1.0 - 03/04/2024
+
+### Updated
+
+- Returns responseTime in millis with 3 decimal point.
+
 ## 3.0.0 - 12/08/2023 - 05/10/2023
 
 ### Updated
