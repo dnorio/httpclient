@@ -119,7 +119,7 @@ const createClient = ({
      * @param {string[]} [param.inputFormsToHide] Disable log of specified forms (input).
      * @param {string[]} [param.outputHeadersToHide] Disable log of specified headers (output).
      * @param {Object.<string, string>} [param.qs] qs option.
-     * @param {Object.<string, string>} [param.formData] formData option for request library (multipart/form-data).
+     * @param {Object.<string, string>|Buffer|FormData} [param.formData] formData option for request library (multipart/form-data).
      * @param {Object} [param.form] form option for request library (Content-type: application/x-www-form-urlencoded).
      * @param {number} [param.timeout] timeout in ms for request (default value is 3min).
      * @param {boolean} [param.rejectNotOkStatus] Flag for throwing errors when invalid status codes (not 2xy).
@@ -188,11 +188,12 @@ const createClient = ({
         const hasContentTypeHeader = options.headers['content-type'] || options.headers['Content-Type']
         let contentTypeHeader
         if (formData) {
-          const formDataObj = new FormData()
-          Object.entries(formData).forEach((key, value) => {
-            formDataObj.set(key, value)
-          })
-          inputBody = formDataObj
+          inputBody = formData instanceof FormData
+            ? formData
+            : Object.entries(formData).reduce((fd, [key, value]) => {
+                if (value !== undefined) fd.set(key, value)
+                return fd
+              }, new FormData())
         } else if (form) {
           inputBody = new URLSearchParams(form)
           contentTypeHeader = 'application/x-www-form-urlencoded;charset=UTF-8'

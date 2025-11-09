@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.2.0 - 09/11/2025
+
+### Updated
+
+- Updates formData option to accept instance of FormData.
+
 ## 3.1.0 - 03/04/2024
 
 ### Updated
