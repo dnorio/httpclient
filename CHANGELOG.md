@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.3.0 - 26/11/2025
+
+### Updated
+
+- Updates logger and removes uuid dependencies.
+
 ## 3.2.0 - 09/11/2025
 
 ### Updated

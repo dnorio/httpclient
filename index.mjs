@@ -4,7 +4,7 @@
 
 import { URL, URLSearchParams } from 'url'
 
-import { v4 as uuidv4 } from 'uuid'
+import { randomUUID as uuidv4 } from 'node:crypto'
 import Logger from '@dnorio/logger'
 
 const { logger: defaultLogger, getSessionData } = Logger(import.meta)
