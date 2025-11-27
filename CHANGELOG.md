@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.4.0 - 27/11/2025
+
+### Updated
+
+- Updates dependencies for CVE.
+
 ## 3.3.0 - 26/11/2025
 
 ### Updated
