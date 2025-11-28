@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.5.0 - 28/11/2025
+
+### Updated
+
+- Updates logger version.
+
 ## 3.4.0 - 27/11/2025
 
 ### Updated
